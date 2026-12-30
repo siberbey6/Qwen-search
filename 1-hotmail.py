@@ -3565,9 +3565,7 @@ EMOJI_IDS = {
 }
 
 def _btn(txt, cd, style=None, icon=None):
-    """style: primary|success|danger — icon: emoji karakteri veya dogrudan emoji_id str
-    Buton metnindeki ilk eslesen emoji otomatik olarak icon_custom_emoji_id olur (hareketli).
-    """
+    """style: primary|success|danger — icon: EMOJI_IDS key veya dogrudan emoji_id str"""
     b = InlineKeyboardButton(txt, callback_data=cd)
     if style in ("primary", "success", "danger", "blue", "green", "red"):
         style = {"blue": "primary", "green": "success", "red": "danger"}.get(style, style)
@@ -3575,31 +3573,8 @@ def _btn(txt, cd, style=None, icon=None):
             b.style = style
         except Exception:
             pass
-    # --- Hareketli custom emoji (icon_custom_emoji_id) ---
-    eid = None
-    if icon:
-        # icon parametresi: emoji karakteri veya numeric id
-        if str(icon).isdigit() or (isinstance(icon, str) and icon.isdigit()):
-            eid = str(icon)
-        elif icon in CUSTOM_EMOJI:
-            eid = CUSTOM_EMOJI[icon]
-        else:
-            # icon string icinde emoji ara
-            for em, _eid in _SORTED_CUSTOM_EMOJI:
-                if em in str(icon):
-                    eid = _eid
-                    break
-    if not eid and isinstance(txt, str):
-        # Buton yazisindaki ilk eslesen emoji (uzun olanlar once)
-        for em, _eid in _SORTED_CUSTOM_EMOJI:
-            if em in txt:
-                eid = _eid
-                break
-    if eid:
-        try:
-            b.icon_custom_emoji_id = str(eid)
-        except Exception:
-            pass
+    # Premium custom emoji simdilik kapali (Telegram Premium gerekir)
+    # if icon: ... icon_custom_emoji_id
     return b
 
 # telebot: style + icon_custom_emoji_id JSON'a yaz
@@ -8764,8 +8739,8 @@ def _sms_step2_mail(msg, phone, bot_instance):
     if mail == "-": mail = ""
     if mail and ("@" not in mail or "." not in mail): mail = ""
     mk = InlineKeyboardMarkup(row_width=2)
-    mk.add(_btn("⚡ Normal Mod", f"sms_normal_{phone}_{mail}", "primary"),
-           _btn("🚀 Turbo Mod", f"sms_turbo_{phone}_{mail}", "success"))
+    mk.add(InlineKeyboardButton("⚡ Normal Mod", callback_data=f"sms_normal_{phone}_{mail}"),
+           InlineKeyboardButton("🚀 Turbo Mod", callback_data=f"sms_turbo_{phone}_{mail}"))
     bot_instance.reply_to(msg, f"📱 Hedef: <code>{phone}</code>\n📧 Mail: <code>{mail or 'Rastgele'}</code>\n⚙️ <b>Mod seçin:</b>", reply_markup=mk)
 
 def _sms_normal_settings(msg, phone, mail, bot_instance):
