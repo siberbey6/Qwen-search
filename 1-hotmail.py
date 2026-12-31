@@ -3216,23 +3216,24 @@ CAPTURE_HIT = 0; CAPTURE_BAD = 0; CAPTURE_PROCESSED = 0
 def capture_keyboard(user_id):
     mk = InlineKeyboardMarkup(row_width=2)
     is_prem = is_premium(user_id)
-    mk.add(_sep("PLATFORM SEÇİNİZ"))
+    mk.add(_sep("PLATFORM SECINIZ"))
     if is_prem:
-        mk.add(_btn("Tüm Platformlar", "capture_all", "success", icon="search"))
+        mk.add(_btn("Tum Platformlar", "capture_all", "success", icon="search"))
     else:
-        mk.add(_btn("Tüm Platformlar (Premium)", "noop", "danger", icon="premium"))
+        mk.add(_btn("Tum Platformlar (Premium)", "noop", "danger", icon="premium"))
     for i in range(1, 21, 2):
         if i + 1 <= 20:
             mk.add(
-                _btn(f"{i}. {CAPTURE_NAMES[i]}", f"capture_{i}", "primary"),
-                _btn(f"{i+1}. {CAPTURE_NAMES[i+1]}", f"capture_{i+1}", "primary"),
+                _btn(f"{i}. {CAPTURE_NAMES[i]}", f"capture_{i}", "primary", icon="camera"),
+                _btn(f"{i+1}. {CAPTURE_NAMES[i+1]}", f"capture_{i+1}", "primary", icon="camera"),
             )
         else:
             mk.add(_btn(f"{i}. {CAPTURE_NAMES[i]}", f"capture_{i}", "primary", icon="camera"))
     if not is_prem:
         mk.add(_btn("Premium Satin Al (400)", "buy_premium", "success", icon="premium"))
-    mk.add(_btn("◀ Geri", "goto_hotmail", "danger", icon="back"))
+    mk.add(_btn("Geri", "goto_hotmail", "danger", icon="back"))
     return mk
+
 
 def capture_get_token(email, password):
     try:
@@ -3516,12 +3517,32 @@ S = {
 # ══════════════════════════════════════════════════════════════
 #  KEYBOARDS
 # ══════════════════════════════════════════════════════════════
+
+def home_inline_kb(user_id):
+    """Ana menu inline — tum butonlarda hareketli icon (ReplyKeyboard animasyon desteklemez)."""
+    mk = InlineKeyboardMarkup(row_width=2)
+    mk.add(
+        _btn("Combo Cek", "menu_combo", "success", icon="combo"),
+        _btn("Araclar", "goto_tools", "primary", icon="tools"),
+    )
+    mk.add(
+        _btn("Istatistik", "menu_stats", "primary", icon="stats"),
+        _btn("Profil", "menu_profile", "primary", icon="profile"),
+    )
+    mk.add(
+        _btn("Lider Tablosu", "menu_leaderboard", "success", icon="star"),
+        _btn("API Degistir", "menu_api", "primary", icon="settings"),
+    )
+    mk.add(_btn("Yardim", "menu_help", "primary", icon="info"))
+    return mk
+
+
 def main_kb(user_id):
     l = lang(user_id)
     labels = {
-        "tr": ["Combo Cek","Araclar","Istatistik","Profil","Lider Tablosu","API Degistir","Yardim"],
-        "en": ["Combo Check","Tools","Statistics","Profile","Leaderboard","Change API","Help"],
-        "ar": ["Combo","Tools","Stats","Profile","Leaderboard","API","Help"],
+        "tr": ["📦 Combo Cek","🛠 Araclar","📊 Istatistik","👤 Profil","🏆 Lider Tablosu","⚙️ API Degistir","❓ Yardim"],
+        "en": ["📦 Combo Check","🛠 Tools","📊 Statistics","👤 Profile","🏆 Leaderboard","⚙️ Change API","❓ Help"],
+        "ar": ["📦 Combo","🛠 Tools","📊 Stats","👤 Profile","🏆 Leaderboard","⚙️ API","❓ Help"],
     }
     btns = labels.get(l, labels["tr"])
     mk = ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
@@ -4019,7 +4040,7 @@ def lmnx_cat_kb(user_id, cat):
     for k in keys:
         url, name, prompt, c, free = LMNX_APIS[k]
         icon = tool_icons.get(k, "searchx")
-        mk.add(_btn(name, f"lmnx_tool_{k}", "primary", icon))
+        mk.add(_btn(name, f"lmnx_tool_{k}", "primary", icon, icon="searchx"))
     mk.add(_btn("SearchX", "menu_lmnx", "danger", icon="search"))
     return mk
 
@@ -4762,178 +4783,38 @@ def mobius_search(query, search_type=None):
     return mobius_api_request("/api/v1/search", method="POST", json_body=body)
 
 def mobius_type_kb():
-    """14 servis — hepsi HTML rapor üretir."""
     mk = InlineKeyboardMarkup(row_width=2)
     mk.add(
-        _btn("Kişisel Bilgiler", "mobius_t_fio", "success"),
-        _btn("Telefon", "mobius_t_phone", "primary"),
-        _btn("E-posta", "mobius_t_email", "primary"),
-        _btn("Araç", "mobius_t_vehicle", "primary"),
-        _btn("VKontakte", "mobius_t_vk", "success"),
-        _btn("TikTok/IG/OK", "mobius_t_social", "primary"),
-        _btn("Telegram", "mobius_t_tg", "success"),
-        _btn("Pasaport", "mobius_t_passport", "primary"),
-        _btn("Sürücü/SNILS", "mobius_t_docs", "primary"),
-        _btn("INN", "mobius_t_inn", "primary"),
-        _btn("Domain/IP", "mobius_t_net", "success"),
-        _btn("Gayrimenkul", "mobius_t_realty", "primary"),
-        _btn("Tüzel kişi", "mobius_t_company", "primary"),
-        _btn("Otomatik", "mobius_t_auto", "success"),
+        _btn("Kisisel Bilgiler", "mobius_t_fio", "success", icon="profile"),
+        _btn("Telefon", "mobius_t_phone", "primary", icon="phone"),
     )
-    mk.add(_btn("◀ Geri", "tool_mobius", "danger", icon="back"))
+    mk.add(
+        _btn("E-posta", "mobius_t_email", "primary", icon="email"),
+        _btn("Arac", "mobius_t_vehicle", "primary", icon="car"),
+    )
+    mk.add(
+        _btn("VKontakte", "mobius_t_vk", "success", icon="search"),
+        _btn("TikTok/IG/OK", "mobius_t_social", "primary", icon="music"),
+    )
+    mk.add(
+        _btn("Telegram", "mobius_t_tg", "success", icon="telegram"),
+        _btn("Pasaport", "mobius_t_passport", "primary", icon="passport"),
+    )
+    mk.add(
+        _btn("Surucu/SNILS", "mobius_t_docs", "primary", icon="passport"),
+        _btn("INN", "mobius_t_inn", "primary", icon="id"),
+    )
+    mk.add(
+        _btn("Domain/IP", "mobius_t_net", "success", icon="domain"),
+        _btn("Gayrimenkul", "mobius_t_realty", "primary", icon="building"),
+    )
+    mk.add(
+        _btn("Tuzel kisi", "mobius_t_company", "primary", icon="building"),
+        _btn("Otomatik", "mobius_t_auto", "success", icon="auto"),
+    )
+    mk.add(_btn("Geri", "tool_mobius", "danger", icon="back"))
     return mk
 
-_MOBIUS_TYPE_LABEL = {
-    None: "Otomatik",
-    "auto": "Otomatik",
-    "vehicle": "Araç",
-    "phone": "Telefon",
-    "tg": "Telegram",
-    "vk": "VKontakte",
-    "fio": "Kişisel Bilgiler",
-    "email": "E-posta",
-    "inn": "INN",
-    "passport": "Pasaport",
-    "social": "TikTok / Instagram / OK",
-    "docs": "Sürücü / SNILS",
-    "net": "Domain / IP / tag",
-    "realty": "Gayrimenkul",
-    "company": "Tüzel kişi",
-}
-
-_MOBIUS_API_TYPE = {
-    "auto": "auto",
-    "vehicle": "auto",
-    "phone": "phone",
-    "tg": "tg",
-    "vk": "vk",
-    "fio": "fio",
-    "email": "email",
-    "inn": "inn",
-    "passport": "passport",
-    "social": "auto",
-    "docs": "auto",
-    "net": "auto",
-    "realty": "auto",
-    "company": "auto",
-}
-
-# Her servis için özel giriş metni
-_MOBIUS_PROMPTS = {
-    "fio": (
-        "🔍 <b>OSINT · Kişisel Bilgiler</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "Ad soyad yaz (doğum tarihi opsiyonel):\n\n"
-        "📌 <code>Soyad Ad 01.01.1990</code>\n"
-        "📌 <code>Ali Veli</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "phone": (
-        "🔍 <b>OSINT · Telefon</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "Telefon numarasını yaz:\n\n"
-        "📌 <code>79001234567</code>\n"
-        "📌 <code>+90 530 123 45 67</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "email": (
-        "🔍 <b>OSINT · E-posta</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "E-posta adresini yaz:\n\n"
-        "📌 <code>ornek@gmail.com</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "vehicle": (
-        "🔍 <b>OSINT · Araç</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "Plaka veya VIN yaz:\n\n"
-        "📌 <code>34ABC123</code>\n"
-        "📌 <code>XTA00000000000000</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "vk": (
-        "🔍 <b>OSINT · VKontakte</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "VK kullanıcı adı veya profil linki:\n\n"
-        "📌 <code>vk.com/username</code>\n"
-        "📌 <code>username</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "social": (
-        "🔍 <b>OSINT · TikTok / Instagram / OK</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "Profil linki veya kullanıcı adı:\n\n"
-        "📌 <code>tiktok.com/@user</code>\n"
-        "📌 <code>instagram.com/user</code>\n"
-        "📌 <code>ok.ru/profile/123</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "tg": (
-        "🔍 <b>OSINT · Telegram</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "Kullanıcı adı veya ID yaz:\n\n"
-        "📌 <code>@username</code>\n"
-        "📌 <code>123456789</code>\n"
-        "📌 <code>tg123456789</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "passport": (
-        "🔍 <b>OSINT · Pasaport</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "Pasaport numarasını yaz:\n\n"
-        "📌 <code>4510123456</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "docs": (
-        "🔍 <b>OSINT · Sürücü / SNILS</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "Belge numarasını yaz:\n\n"
-        "📌 <code>/vu 1234567890</code>\n"
-        "📌 <code>/snils 12345678901</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "inn": (
-        "🔍 <b>OSINT · INN</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "INN numarasını yaz:\n\n"
-        "📌 <code>7707083893</code>\n"
-        "📌 <code>/inn 123456789012</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "net": (
-        "🔍 <b>OSINT · Domain / IP</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "Alan adı, IP veya etiket:\n\n"
-        "📌 <code>example.com</code>\n"
-        "📌 <code>192.0.2.1</code>\n"
-        "📌 <code>/tag meslek şehir</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "realty": (
-        "🔍 <b>OSINT · Gayrimenkul</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "Adres veya kadastro no:\n\n"
-        "📌 <code>/adr Şehir, Cadde, No</code>\n"
-        "📌 <code>77:01:0000000:1234</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "company": (
-        "🔍 <b>OSINT · Tüzel kişi</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "OGRN / OGRNIP veya INN:\n\n"
-        "📌 <code>1234567890123</code>\n"
-        "📌 <code>/inn 7707083893</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-    "auto": (
-        "🔍 <b>OSINT · Otomatik</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        "Herhangi bir sorgu yaz — tür otomatik seçilir:\n\n"
-        "📌 <code>@username</code> · <code>+79001234567</code>\n"
-        "📌 <code>isim soyisim</code> · <code>mail@x.com</code>\n\n"
-        "<i>İptal: <code>iptal</code></i>"
-    ),
-}
 
 def _mq(s, n=500):
     if s is None:
@@ -6939,37 +6820,32 @@ def turkey_kb(user_id):
     mk = InlineKeyboardMarkup(row_width=2)
     def lbl(k):
         cfg = TURKIYE_API.get(k, {})
-        return str(cfg.get(lang(user_id), cfg.get('tr', k)))
+        return str(cfg.get(lang(user_id), cfg.get("tr", k)))
     st = turkey_status_text(user_id)
-    mk.add(_sep("" + st.replace("<b>", "").replace("</b>", "")[:40]))
-    mk.add(_sep("KİMLİK"))
+    mk.add(_sep(st.replace("<b>", "").replace("</b>", "")[:40]))
     mk.add(
-        _btn(lbl("tc"), "tr_tc", "primary"),
-        _btn(lbl("tcpro"), "tr_tcpro", "success"),
+        _btn(lbl("tc"), "tr_tc", "primary", icon="id"),
+        _btn(lbl("tcpro"), "tr_tcpro", "success", icon="id"),
     )
-    mk.add(_btn(lbl("adsoyad"), "tr_adsoyad", "primary"))
-    mk.add(_sep("AİLE"))
+    mk.add(_btn(lbl("adsoyad"), "tr_adsoyad", "primary", icon="profile"))
     mk.add(
-        _btn(lbl("aile"), "tr_aile", "success"),
-        _btn(lbl("ailepro"), "tr_ailepro", "primary"),
+        _btn(lbl("aile"), "tr_aile", "success", icon="family"),
+        _btn(lbl("ailepro"), "tr_ailepro", "primary", icon="family"),
     )
-    mk.add(_btn(lbl("sulale"), "tr_sulale", "success"))
-    mk.add(_sep("İLETİŞİM"))
+    mk.add(_btn(lbl("sulale"), "tr_sulale", "success", icon="family"))
     mk.add(
-        _btn(lbl("tcgsm"), "tr_tcgsm", "primary"),
-        _btn(lbl("gsmtc"), "tr_gsmtc", "success"),
+        _btn(lbl("tcgsm"), "tr_tcgsm", "primary", icon="phone"),
+        _btn(lbl("gsmtc"), "tr_gsmtc", "success", icon="phone"),
     )
-    mk.add(_sep("MÜLK / EĞİTİM"))
     mk.add(
-        _btn(lbl("tapu"), "tr_tapu", "danger"),
-        _btn(lbl("eokul"), "tr_eokul", "primary"),
+        _btn(lbl("tapu"), "tr_tapu", "danger", icon="building"),
+        _btn(lbl("eokul"), "tr_eokul", "primary", icon="search"),
     )
-    mk.add(_btn(lbl("adaparsel"), "tr_adaparsel", "success"))
-    mk.add(_btn(lbl("adres"), "tr_adres", "primary"))
-    mk.add(_sep("BAKİYE"))
-    mk.add(_btn("Bakiye / Paket Satın Al", "turkey_packages", "success", icon="premium"))
+    mk.add(_btn(lbl("adaparsel"), "tr_adaparsel", "success", icon="building"))
+    mk.add(_btn(lbl("adres"), "tr_adres", "primary", icon="site"))
+    mk.add(_btn("Bakiye / Paket Satin Al", "turkey_packages", "success", icon="premium"))
     mk.add(
-        _btn("Araçlar", "goto_tools", "primary"),
+        _btn("Araclar", "goto_tools", "primary", icon="tools"),
         _btn("Ana Menu", "goto_home", "success", icon="home"),
     )
     return mk
@@ -6991,7 +6867,7 @@ def ls_kb(user_id):
         mk.add(_sep(LEAKSIGHTS_CATS[cat].get(l, cat)))
         for key, info in items:
             mk.add(_btn(f"{info.get(l, info.get('tr', key))}", f"ls_{key}", icon="search"))
-    mk.add(_btn(s(user_id, "tools_btn"), "goto_tools"), _btn(s(user_id, "home_btn"), "goto_home", "success"))
+    mk.add(_btn(s(user_id, "tools_btn"), "goto_tools", icon="tools"), _btn(s(user_id, "home_btn"), "goto_home", "success", icon="home"))
     return mk
 
 def premium_kb(user_id):
@@ -8810,7 +8686,7 @@ def _sms_step2_mail(msg, phone, bot_instance):
     if mail == "-": mail = ""
     if mail and ("@" not in mail or "." not in mail): mail = ""
     mk = InlineKeyboardMarkup(row_width=2)
-    mk.add(_btn("Normal Mod", f"sms_normal_{phone}_{mail}", "primary"),
+    mk.add(_btn("Normal Mod", f"sms_normal_{phone}_{mail}", "primary", icon="sms"),
            _btn("Turbo Mod", f"sms_turbo_{phone}_{mail}", "success", icon="fire"))
     bot_instance.reply_to(msg, f"📱 Hedef: <code>{phone}</code>\n📧 Mail: <code>{mail or 'Rastgele'}</code>\n⚙️ <b>Mod seçin:</b>", reply_markup=mk)
 
@@ -9427,6 +9303,14 @@ def register_handlers(bot_instance):
                 parse_mode="HTML",
                 reply_markup=main_kb(uid),
             )
+            try:
+                bot_instance.send_message(
+                    msg.chat.id,
+                    "Ana Menu",
+                    reply_markup=home_inline_kb(uid),
+                )
+            except Exception:
+                pass
             return
         mk = InlineKeyboardMarkup(row_width=3)
         mk.add(_btn("Turkce", "lang_tr", icon="turkey"), _btn("English", "lang_en", icon="internet"), _btn("العربية", "lang_ar", icon="internet"))
@@ -9627,55 +9511,55 @@ def register_handlers(bot_instance):
         mk = InlineKeyboardMarkup(row_width=2)
         mk.add(_sep("SİSTEM"))
         mk.add(
-            _btn("Bot İstatistik", "adm_stats", "primary"),
-            _btn("Bot Durumu", "adm_status", "primary"),
+            _btn("Bot İstatistik", "adm_stats", "primary", icon="stats"),
+            _btn("Bot Durumu", "adm_status", "primary", icon="search"),
         )
         mk.add(
-            _btn("Bakım Aç/Kapat", "adm_maint", "danger"),
-            _btn("Hata Özeti", "adm_errors", "danger"),
+            _btn("Bakım Aç/Kapat", "adm_maint", "danger", icon="search"),
+            _btn("Hata Özeti", "adm_errors", "danger", icon="search"),
         )
         mk.add(_sep("PREMIUM"))
         mk.add(
-            _btn("Premium Kullanıcılar", "adm_prem_users", "success"),
-            _btn("Premium Log", "adm_prem_log", "primary"),
+            _btn("Premium Kullanıcılar", "adm_prem_users", "success", icon="premium"),
+            _btn("Premium Log", "adm_prem_log", "primary", icon="premium"),
         )
         mk.add(
-            _btn("Premium Ver", "adm_give_premium", "success"),
-            _btn("Premium Kaldır", "adm_remove", "danger"),
+            _btn("Premium Ver", "adm_give_premium", "success", icon="premium"),
+            _btn("Premium Kaldır", "adm_remove", "danger", icon="premium"),
         )
         mk.add(
-            _btn("SearchX Premium Ver", "adm_lmnx_give", "success"),
-            _btn("LOG Premium Ver", "adm_log_give", "success"),
+            _btn("SearchX Premium Ver", "adm_lmnx_give", "success", icon="premium"),
+            _btn("LOG Premium Ver", "adm_log_give", "success", icon="premium"),
         )
         mk.add(
-            _btn("SMS Premium Ver", "adm_sms_give", "success"),
-            _btn("Kamera Üyelik Ver", "adm_camera_give", "success"),
+            _btn("SMS Premium Ver", "adm_sms_give", "success", icon="premium"),
+            _btn("Kamera Üyelik Ver", "adm_camera_give", "success", icon="camera"),
         )
         mk.add(_sep("BAKİYE"))
         mk.add(
-            _btn("TR Hak Ver", "adm_turkey_give", "success"),
-            _btn("TR Hak Al", "adm_turkey_take", "danger"),
+            _btn("TR Hak Ver", "adm_turkey_give", "success", icon="search"),
+            _btn("TR Hak Al", "adm_turkey_take", "danger", icon="search"),
         )
         mk.add(
-            _btn("Combo Hak Ver", "adm_combo_give", "success"),
-            _btn("Combo Hak Al", "adm_combo_take", "danger"),
+            _btn("Combo Hak Ver", "adm_combo_give", "success", icon="combo"),
+            _btn("Combo Hak Al", "adm_combo_take", "danger", icon="combo"),
         )
         mk.add(
-            _btn("Vesika Hak Ver", "adm_vesika_give", "success"),
-            _btn("Vesika Hak Al", "adm_vesika_take", "danger"),
+            _btn("Vesika Hak Ver", "adm_vesika_give", "success", icon="id"),
+            _btn("Vesika Hak Al", "adm_vesika_take", "danger", icon="id"),
         )
         mk.add(_sep("YÖNETİM"))
         mk.add(
-            _btn("Banla", "adm_ban", "danger"),
-            _btn("Ban Kaldır", "adm_unban", "success"),
+            _btn("Banla", "adm_ban", "danger", icon="ban"),
+            _btn("Ban Kaldır", "adm_unban", "success", icon="ban"),
         )
         mk.add(
-            _btn("Yasaklı Listesi", "adm_banned", "primary"),
-            _btn("Duyuru", "adm_announce", "success"),
+            _btn("Yasaklı Listesi", "adm_banned", "primary", icon="ban"),
+            _btn("Duyuru", "adm_announce", "success", icon="search"),
         )
         mk.add(
-            _btn("Bot Listesi", "adm_listbots", "primary"),
-            _btn("Hotmail Log", "adm_hotmail_log", "primary"),
+            _btn("Bot Listesi", "adm_listbots", "primary", icon="search"),
+            _btn("Hotmail Log", "adm_hotmail_log", "primary", icon="hotmail"),
         )
         bot_instance.reply_to(msg, "👑 <b>ADMIN PANELİ</b>\n━━━━ 🕵🏻 Cyber Search ━━━━", reply_markup=mk, parse_mode="HTML")
 
@@ -10146,11 +10030,63 @@ def register_handlers(bot_instance):
                 except Exception:
                     pass
                 try:
-                    bot_instance.send_message(cid, "🏠 Ana Menü", reply_markup=main_kb(uid))
+                    bot_instance.send_message(cid, "Ana Menu", reply_markup=main_kb(uid))
+                    try:
+                        bot_instance.send_message(cid, "Ana Menu", reply_markup=home_inline_kb(uid))
+                    except Exception:
+                        pass
                 except Exception as e:
                     print(f"[HOME] {e}")
                 return
 
+
+            if data == "menu_combo":
+                _ack()
+                try:
+                    bot_instance.send_message(
+                        cid,
+                        "Domain veya site adi gonder\nOrnek: <code>example.com</code>",
+                        parse_mode="HTML",
+                    )
+                    USER_STATES[uid] = {"action": "combo_domain"}
+                except Exception as e:
+                    print(f"[menu_combo] {e}")
+                return
+            if data == "menu_stats":
+                _ack()
+                try:
+                    _show_stats(cid, uid, bot_instance)
+                except Exception as e:
+                    print(f"[menu_stats] {e}")
+                return
+            if data == "menu_profile":
+                _ack()
+                try:
+                    _show_profile(cid, uid, bot_instance)
+                except Exception as e:
+                    print(f"[menu_profile] {e}")
+                return
+            if data == "menu_leaderboard":
+                _ack()
+                try:
+                    _show_leaderboard(cid, uid, bot_instance)
+                except Exception as e:
+                    print(f"[menu_leaderboard] {e}")
+                return
+            if data == "menu_api":
+                _ack()
+                try:
+                    _show_api_menu(cid, uid, bot_instance)
+                except Exception as e:
+                    print(f"[menu_api] {e}")
+                return
+            if data == "menu_help":
+                _ack()
+                try:
+                    _show_help(cid, uid, bot_instance)
+                except Exception as e:
+                    print(f"[menu_help] {e}")
+                return
             if data == "goto_tools":
                 try:
                     bot_instance.answer_callback_query(call.id)
@@ -12322,10 +12258,10 @@ def _admin_premium_select_user(msg, bot_instance):
     # Callback'te username underscore sorunu olmasın diye sadece ID
     mk = InlineKeyboardMarkup(row_width=1)
     mk.add(
-        _btn("Hotmail Premium Ver", f"adm_give_hotmail_{tid}"),
-        _btn("OSINT Premium Ver", f"adm_give_osint_{tid}"),
-        _btn("Capture Premium Ver", f"adm_give_capture_{tid}"),
-        _btn("LOG Premium Ver", f"adm_give_log_{tid}"),
+        _btn("Hotmail Premium Ver", f"adm_give_hotmail_{tid}", icon="premium"),
+        _btn("OSINT Premium Ver", f"adm_give_osint_{tid}", icon="premium"),
+        _btn("Capture Premium Ver", f"adm_give_capture_{tid}", icon="premium"),
+        _btn("LOG Premium Ver", f"adm_give_log_{tid}", icon="premium"),
     )
     bot_instance.send_message(
         msg.chat.id,
@@ -13061,7 +12997,7 @@ def _ai_send_chat_chunks(bot_instance, chat_id, text, reply_markup=None):
 
 def _hackergpt_kb():
     mk = InlineKeyboardMarkup(row_width=2)
-    mk.add(_btn("Devam et", "hackergpt_continue"), _btn("Bitir", "hackergpt_end", icon="cancel"))
+    mk.add(_btn("Devam et", "hackergpt_continue", icon="check"), _btn("Bitir", "hackergpt_end", icon="cancel"))
     mk.add(_btn("Araçlar", "goto_tools", icon="tools"))
     return mk
 
@@ -13447,8 +13383,8 @@ def _adsoyad_confirm_kb(step):
     """step: ad | soyad | il | ilce"""
     mk = InlineKeyboardMarkup(row_width=2)
     mk.add(
-        _btn("Onayla", f"adsoyad_ok_{step}", "success"),
-        _btn("Duzelt", f"adsoyad_fix_{step}", "primary"),
+        _btn("Onayla", f"adsoyad_ok_{step}", "success", icon="search"),
+        _btn("Duzelt", f"adsoyad_fix_{step}", "primary", icon="search"),
     )
     mk.add(_btn("Iptal", "adsoyad_cancel", "danger", icon="back"))
     return mk
