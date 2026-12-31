@@ -1872,7 +1872,7 @@ def log_api_kb(user_id):
         style = "success" if cur == key else "primary"
         mk.add(_btn(f"{ico} {label}", f"setlogapi_{key}", style, icon="search"))
     mk.add(_btn("Domain Log Cek", "log_search", "success", icon="search"))
-    mk.add(_btn("◀ Geri", "tool_log", "danger", icon="back"))
+    mk.add(_btn("Geri", "tool_log", "danger", icon="back"))
     return mk
 
 # ══════════════════════════════════════════════════════════════
@@ -2066,7 +2066,7 @@ def accid_kb(user_id):
     mk.add(_btn("Sorgu Yap", "accid_search", "primary", icon="search"))
     mk.add(_btn("Paket Satin Al", "accid_packages", "success", icon="gift"))
     mk.add(_btn("İstatistiklerim", "accid_my_stats", "primary", icon="stats"))
-    mk.add(_btn("◀ Geri", "goto_tools", "danger", icon="back"))
+    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def accid_packages_kb():
@@ -2074,7 +2074,7 @@ def accid_packages_kb():
     mk.add(_btn(f"{ACCID_PACKAGE_25} Sorgu — {ACCID_PRICE_25}", "accid_buy_25", "success", icon="search"))
     mk.add(_btn(f"{ACCID_PACKAGE_45} Sorgu — {ACCID_PRICE_45}", "accid_buy_45", "primary", icon="search"))
     mk.add(_btn(f"{ACCID_PACKAGE_95} Sorgu — {ACCID_PRICE_95}", "accid_buy_95", "danger", icon="search"))
-    mk.add(_btn("◀ Geri", "tool_tgid", "danger", icon="back"))
+    mk.add(_btn("Geri", "tool_tgid", "danger", icon="back"))
     return mk
 
 def tgid_init_user(user_id):
@@ -3539,22 +3539,24 @@ def home_inline_kb(user_id):
 
 def main_kb(user_id):
     l = lang(user_id)
+    # MENU_KEYS ile birebir ayni metinler (handle_text eslesmesi icin sart)
     labels = {
-        "tr": ["📦 Combo Cek","🛠 Araclar","📊 Istatistik","👤 Profil","🏆 Lider Tablosu","⚙️ API Degistir","❓ Yardim"],
-        "en": ["📦 Combo Check","🛠 Tools","📊 Statistics","👤 Profile","🏆 Leaderboard","⚙️ Change API","❓ Help"],
-        "ar": ["📦 Combo","🛠 Tools","📊 Stats","👤 Profile","🏆 Leaderboard","⚙️ API","❓ Help"],
+        "tr": ["📦 Combo Çek", "🛠 Araçlar", "📊 İstatistik", "👤 Profil", "🏆 Lider Tablosu", "⚙️ API Değiştir", "❓ Yardım"],
+        "en": ["📦 Combo Check", "🛠 Tools", "📊 Statistics", "👤 Profile", "🏆 Leaderboard", "⚙️ Change API", "❓ Help"],
+        "ar": ["📦 فحص كومبو", "🛠 الأدوات", "📊 الإحصائيات", "👤 الملف الشخصي", "🏆 المتصدرون", "⚙️ تغيير API", "❓ مساعدة"],
     }
     btns = labels.get(l, labels["tr"])
     mk = ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     mk.add(*[KeyboardButton(b) for b in btns])
     return mk
 
+
 # Premium custom emoji ID haritasi (https://zulut30.github.io/premium-telegram-emoji)
 # Not: icon_custom_emoji_id icin bot sahibi Premium veya Fragment username gerekir.
 EMOJI_IDS = {
     "tools": "5988023995125993550",      # wrench
     "turkey": "5778184941154078090",     # translate / world
-    "searchx": "5931415565955503486",    # bot AI
+    "searchx": "5170215917925171776",    # bot AI
     "search": "5874960879434338403",     # search
     "internet": "5447410659077661506",   # globe animated
     "dns": "5879585266426973039",        # internet bw
@@ -3616,6 +3618,9 @@ EMOJI_IDS = {
     "info": "5334544901428229844",
     "cancel": "5210952531676504517",
     "ok": "5206607081334906820",
+
+    "devil": "5170215917925171776",
+    "code": "5193177581888755275",
 
 }
 
@@ -4002,27 +4007,42 @@ def searchx_packages_kb():
     mk.add(_btn(f"1 Aylık — {SEARCHX_PRICE_MONTH}", "buy_sx_month", "primary", icon="search"))
     mk.add(_btn("Ömür Boyu — @dijitaliz", "buy_sx_life", "danger", icon="search"))
     mk.add(_btn("İçerik neler?", "lmnx_info", "primary", icon="search"))
-    mk.add(_btn("SearchX", "menu_lmnx", "danger", icon="search"))
+    mk.add(_btn("SearchX", "menu_lmnx", "danger", icon="devil"))
     return mk
 
 def lmnx_main_kb(user_id):
     mk = InlineKeyboardMarkup(row_width=1)
-    if user_id == ADMIN_ID or is_premium_lmnx(user_id):
-        mk.add(_btn("SearchX Premium Aktif", "noop", icon="premium"))
-    else:
-        mk.add(_btn("SearchX Premium Al", "buy_lmnx", "success", icon="premium"))
-    mk.add(_btn("Premium icerigi neler?", "lmnx_info", "primary", icon="info"))
-    mk.add(_btn("Davet et — Kazan", "ref_panel_sx", "success", icon="gift"))
-    for cat, (title, keys) in LMNX_CATS.items():
-        tag = "" if (user_id == ADMIN_ID or is_premium_lmnx(user_id)) else " 🔒"
-        # kategori ikonlari
-        cat_icon = {
-            "ai": "ai", "network": "internet", "crypto": "key",
-            "intel": "search", "card": "card", "mail": "hotmail",
-        }.get(cat, "searchx")
-        mk.add(_btn(f"{title}{tag}", f"lmnx_cat_{cat}", "primary", cat_icon, icon="search"))
-    mk.add(_btn("◀ Geri", "goto_tools", "danger", icon="back"))
+    try:
+        if user_id == ADMIN_ID or is_premium_lmnx(user_id):
+            mk.add(_btn("SearchX Premium Aktif", "noop", icon="premium"))
+        else:
+            mk.add(_btn("SearchX Premium Al", "buy_lmnx", "success", icon="premium"))
+        mk.add(_btn("Premium icerigi neler?", "lmnx_info", "primary", icon="info"))
+        mk.add(_btn("Davet et — Kazan", "ref_panel_sx", "success", icon="gift"))
+        cat_icon_map = {
+            "ai": "ai",
+            "net": "internet",
+            "network": "internet",
+            "crypto": "key",
+            "intel": "search",
+            "card": "card",
+            "mail": "hotmail",
+        }
+        for cat, (title, keys) in LMNX_CATS.items():
+            tag = "" if (user_id == ADMIN_ID or is_premium_lmnx(user_id)) else " 🔒"
+            # Metinde emoji kalabilir (title icinde); ikon hareketli
+            ic = cat_icon_map.get(cat, "devil")
+            # title'dan emoji temizlemeye gerek yok; icon ayri
+            plain = title
+            for ch in ("🤖", "🌐", "🔐", "📱", "💳", "📧", "😈"):
+                plain = plain.replace(ch, "").strip()
+            mk.add(_btn(f"{plain}{tag}", f"lmnx_cat_{cat}", "primary", icon=ic))
+        mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
+    except Exception as e:
+        print(f"[lmnx_main_kb] {e}")
+        mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
     return mk
+
 
 def lmnx_cat_kb(user_id, cat):
     mk = InlineKeyboardMarkup(row_width=1)
@@ -4038,11 +4058,22 @@ def lmnx_cat_kb(user_id, cat):
         "lmnx_mailc": "hotmail", "lmnx_mailk": "hotmail",
     }
     for k in keys:
-        url, name, prompt, c, free = LMNX_APIS[k]
-        icon = tool_icons.get(k, "searchx")
-        mk.add(_btn(name, f"lmnx_tool_{k}", "primary", icon, icon="searchx"))
-    mk.add(_btn("SearchX", "menu_lmnx", "danger", icon="search"))
+        try:
+            url, name, prompt, c, free = LMNX_APIS[k]
+        except Exception:
+            continue
+        # isimden emoji temizle (sadece hareketli icon)
+        plain = name
+        for ch in list(name):
+            o = ord(ch)
+            if o > 0x2500 or (0x2600 <= o <= 0x27BF):
+                plain = plain.replace(ch, "")
+        plain = " ".join(plain.split()) or name
+        ic = tool_icons.get(k, "devil")
+        mk.add(_btn(plain, f"lmnx_tool_{k}", "primary", icon=ic))
+    mk.add(_btn("Geri", "menu_lmnx", "danger", icon="back"))
     return mk
+
 
 def _sitecopy_norm_domain(domain):
     domain = (domain or "").strip()
@@ -4708,7 +4739,7 @@ def mobius_packages_kb():
     mk.add(_btn(f"{MOBIUS_PACKAGE_75} Sorgu — {MOBIUS_PRICE_75}", "mobius_buy_75", "success", icon="search"))
     mk.add(_btn(f"{MOBIUS_PACKAGE_300} Sorgu — {MOBIUS_PRICE_300}", "mobius_buy_300", "primary", icon="search"))
     mk.add(_btn(f"{MOBIUS_PACKAGE_1000} Sorgu — {MOBIUS_PRICE_1000}", "mobius_buy_1000", "danger", icon="search"))
-    mk.add(_btn("◀ Geri", "tool_mobius", "danger", icon="back"))
+    mk.add(_btn("Geri", "tool_mobius", "danger", icon="back"))
     return mk
 
 def mobius_kb(user_id):
@@ -4723,7 +4754,7 @@ def mobius_kb(user_id):
     mk.add(_btn("Sorgu Yap", "mobius_search", "primary", icon="search"))
     mk.add(_btn("Paket Satin Al", "mobius_packages", "success", icon="gift"))
     mk.add(_btn("İstatistiklerim", "mobius_stats", "primary", icon="stats"))
-    mk.add(_btn("◀ Geri", "goto_tools", "danger", icon="back"))
+    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def mobius_no_balance_text(user_id):
@@ -6332,7 +6363,7 @@ def tools_kb(user_id):
     mk = InlineKeyboardMarkup(row_width=2)
     mk.add(
         _btn("Turkiye Sorgulari", "menu_turkey", "danger", icon="turkey"),
-        _btn("SearchX", "menu_lmnx", "primary", icon="searchx"),
+        _btn("SearchX", "menu_lmnx", "primary", icon="devil"),
     )
     mk.add(
         _btn("IP Bilgi", "tool_ipinfo", "primary", icon="internet"),
@@ -6352,7 +6383,7 @@ def tools_kb(user_id):
     )
     mk.add(
         _btn("Bot Ekle", "tool_addbot", "success", icon="telegram"),
-        _btn("PHP to Python", "tool_php2py", "primary", icon="python"),
+        _btn("PHP to Python", "tool_php2py", "primary", icon="code"),
     )
     mk.add(
         _btn("SMS Bomber", "tool_smsbomb", "danger", icon="sms"),
@@ -6383,7 +6414,7 @@ def log_kb(user_id):
         mk.add(_btn("API Degistir", "log_api_menu", "primary", icon="settings"))
         mk.add(_btn(f"LOG Premium ({LOG_PRICE})", "buy_log", "success", icon="premium"))
         mk.add(_btn("Davet et — Kazan", "ref_panel_log", "success", icon="gift"))
-    mk.add(_btn("◀ Geri", "goto_tools", "danger", icon="back"))
+    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def _log_solve_cookie(session, html_text):
@@ -6891,7 +6922,7 @@ def tgid_kb(user_id):
     mk.add(_btn(f"{durum}", "noop", icon="search"))
     mk.add(_btn("Sorgu Yap", "tgid_search", "primary", icon="id"))
     mk.add(_btn("Paket Satin Al", "tgid_packages", "success", icon="premium"))
-    mk.add(_btn("◀ Geri", "goto_tools", "danger", icon="back"))
+    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def tgid_packages_kb():
@@ -6899,7 +6930,7 @@ def tgid_packages_kb():
     mk.add(_btn(f"{TGID_PACKAGE_25} Sorgu — {TGID_PRICE_25}", "tgid_buy_25", "primary", icon="search"))
     mk.add(_btn(f"{TGID_PACKAGE_50} Sorgu — {TGID_PRICE_50}", "tgid_buy_50", "success", icon="search"))
     mk.add(_btn(f"{TGID_PACKAGE_100} Sorgu — {TGID_PRICE_100}", "tgid_buy_100", "danger", icon="search"))
-    mk.add(_btn("◀ Geri", "tool_tgid", "danger", icon="back"))
+    mk.add(_btn("Geri", "tool_tgid", "danger", icon="back"))
     return mk
 
 def aiimg_kb(user_id):
@@ -6918,7 +6949,7 @@ def aiimg_kb(user_id):
     mk.add(_btn("Normal Generate", "aiimg_normal", "primary", icon="image"))
     mk.add(_btn("+18 NSFW Generate", "aiimg_nsfw", "danger", icon="nsfw"))
     mk.add(_btn("Hak Satın Al", "aiimg_packages", "success", icon="premium"))
-    mk.add(_btn("◀ Geri", "goto_tools", "danger", icon="back"))
+    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def aiimg_packages_kb():
@@ -6928,7 +6959,7 @@ def aiimg_packages_kb():
     mk.add(_btn(f"30 Hak — {AIIMG_PRICE_30}", "aiimg_buy_30", "primary", icon="star"))
     mk.add(_btn(f"50 Hak — {AIIMG_PRICE_50}", "aiimg_buy_50", "primary", icon="star"))
     mk.add(_btn(f"100 Hak — {AIIMG_PRICE_100}", "aiimg_buy_100", "danger", icon="star"))
-    mk.add(_btn("◀ Geri", "tool_aiimg", "danger", icon="back"))
+    mk.add(_btn("Geri", "tool_aiimg", "danger", icon="back"))
     return mk
 
 def _aiimg_miaitool(prompt):
@@ -9303,14 +9334,6 @@ def register_handlers(bot_instance):
                 parse_mode="HTML",
                 reply_markup=main_kb(uid),
             )
-            try:
-                bot_instance.send_message(
-                    msg.chat.id,
-                    "Ana Menu",
-                    reply_markup=home_inline_kb(uid),
-                )
-            except Exception:
-                pass
             return
         mk = InlineKeyboardMarkup(row_width=3)
         mk.add(_btn("Turkce", "lang_tr", icon="turkey"), _btn("English", "lang_en", icon="internet"), _btn("العربية", "lang_ar", icon="internet"))
@@ -9840,7 +9863,7 @@ def register_handlers(bot_instance):
         # Esnek eslestirme (emoji / bosluk farklari)
         def _mk(k):
             return (keys.get(k) or "").strip()
-        if txt == _mk("combo") or txt.endswith("Combo Çek") or txt.endswith("Combo Check"):
+        if txt == _mk("combo") or "combo" in txt.lower() or txt.endswith("Combo Çek") or txt.endswith("Combo Check") or txt.endswith("Combo Cek"):
             free_left = max(0, COMBO_FREE_LIMIT - combo_get_free_used(uid))
             bal = combo_get_balance(uid)
             pref = api_pref(uid)
@@ -10031,10 +10054,6 @@ def register_handlers(bot_instance):
                     pass
                 try:
                     bot_instance.send_message(cid, "Ana Menu", reply_markup=main_kb(uid))
-                    try:
-                        bot_instance.send_message(cid, "Ana Menu", reply_markup=home_inline_kb(uid))
-                    except Exception:
-                        pass
                 except Exception as e:
                     print(f"[HOME] {e}")
                 return
@@ -10146,27 +10165,43 @@ def register_handlers(bot_instance):
                     bot_instance.answer_callback_query(call.id)
                 except Exception:
                     pass
-                clear_user_flow(bot_instance, uid, call.message.chat.id)
-                prem = is_premium_lmnx(uid)
-                left = searchx_premium_left(uid)
+                try:
+                    clear_user_flow(bot_instance, uid, call.message.chat.id)
+                except Exception:
+                    pass
+                try:
+                    prem = is_premium_lmnx(uid)
+                    left = searchx_premium_left(uid)
+                except Exception:
+                    prem, left = False, ""
                 txt = (
                     "😈 <b>SearchX</b>\n"
                     "━━━━━━━━━━━━━━━━━━━━━\n"
                     "🤖 AI Studio: <b>Premium</b>\n"
                     + (f"⭐ Premium: <b>Aktif</b> ({left})\n" if prem else
-                       f"💎 Paketler: {SEARCHX_PRICE_DAY}⭐/gün · {SEARCHX_PRICE_WEEK}⭐/hafta · {SEARCHX_PRICE_MONTH}⭐/ay\n"
-                       "♾️ Ömür boyu: @dijitaliz\n")
-                    + "\nKategori seç:"
+                       f"💎 Paketler: {SEARCHX_PRICE_DAY}⭐/gun · {SEARCHX_PRICE_WEEK}⭐/hafta · {SEARCHX_PRICE_MONTH}⭐/ay\n"
+                       "Omur boyu: @dijitaliz\n")
+                    + "\nKategori sec:"
                 )
+                try:
+                    kb = lmnx_main_kb(uid)
+                except Exception as e:
+                    print(f"[menu_lmnx kb] {e}")
+                    kb = InlineKeyboardMarkup()
+                    kb.add(_btn("Geri", "goto_tools", "danger", icon="back"))
                 try:
                     bot_instance.edit_message_text(
                         txt, call.message.chat.id, call.message.message_id,
-                        reply_markup=lmnx_main_kb(uid), parse_mode="HTML"
+                        reply_markup=kb, parse_mode="HTML"
                     )
-                except Exception:
-                    bot_instance.send_message(
-                        call.message.chat.id, txt, reply_markup=lmnx_main_kb(uid), parse_mode="HTML"
-                    )
+                except Exception as e:
+                    print(f"[menu_lmnx edit] {e}")
+                    try:
+                        bot_instance.send_message(
+                            call.message.chat.id, txt, reply_markup=kb, parse_mode="HTML"
+                        )
+                    except Exception as e2:
+                        print(f"[menu_lmnx send] {e2}")
                 return
             if data == "lmnx_info":
                 try:
@@ -10176,7 +10211,7 @@ def register_handlers(bot_instance):
                 mk = InlineKeyboardMarkup(row_width=1)
                 if not (uid == ADMIN_ID or is_premium_lmnx(uid)):
                     mk.add(_btn("Premium Paketleri", "buy_lmnx", icon="premium"))
-                mk.add(_btn("◀ Geri", "menu_lmnx", "danger", icon="back"))
+                mk.add(_btn("Geri", "menu_lmnx", "danger", icon="back"))
                 try:
                     bot_instance.edit_message_text(
                         lmnx_premium_text(), call.message.chat.id, call.message.message_id,
@@ -10206,7 +10241,7 @@ def register_handlers(bot_instance):
                     mk = InlineKeyboardMarkup(row_width=1)
                     mk.add(_btn("Premium Paketleri", "buy_lmnx", icon="premium"))
                     mk.add(_btn("İçerik neler?", "lmnx_info", icon="search"))
-                    mk.add(_btn("◀ Geri", "menu_lmnx", icon="back"))
+                    mk.add(_btn("Geri", "menu_lmnx", "danger", icon="back"))
                     bot_instance.send_message(
                         call.message.chat.id,
                         f"🔒 <b>{LMNX_CATS[cat][0]}</b> premium gerektirir.\n\n" + lmnx_premium_text(),
@@ -12723,7 +12758,7 @@ def combo_packages_kb():
     mk.add(_btn(f"{COMBO_PACKAGE_25} Sorgu — {COMBO_PRICE_25}", "combo_buy_25", "success", icon="search"))
     mk.add(_btn(f"{COMBO_PACKAGE_50} Sorgu — {COMBO_PRICE_50}", "combo_buy_50", "primary", icon="search"))
     mk.add(_btn(f"{COMBO_PACKAGE_100} Sorgu — {COMBO_PRICE_100}", "combo_buy_100", "danger", icon="search"))
-    mk.add(_btn("◀ Geri", "goto_home", "danger", icon="back"))
+    mk.add(_btn("Geri", "goto_home", "danger", icon="back"))
     return mk
 
 def combo_no_balance_text(user_id):
