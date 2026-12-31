@@ -197,22 +197,6 @@ REF_SMS_NEEDED    = 5
 REF_SMS_DAYS      = 1
 SMS_PRICE         = 200
 
-# ── Call Bomber (Basa SMS) ──
-CALLBOMBER_PKG_1 = (1, 100)      # hak, yildiz
-CALLBOMBER_PKG_3 = (3, 300)
-CALLBOMBER_PKG_4 = (4, 400)
-CALLBOMBER_PKG_5 = (5, 500)
-CALLBOMBER_TIME_1D  = (1, 350)    # gun, yildiz
-CALLBOMBER_TIME_7D  = (7, 560)
-CALLBOMBER_TIME_30D = (30, 1000)
-CALLBOMBER_API_URL = "https://www.basa18.com/wps/v2/verification/sms/send"
-CALLBOMBER_AUTH = "bd7b11a0-03ab-4829-a6b6-a6cd5de45b53"
-CALLBOMBER_MERCHANT = "basa8bdtf2"
-
-# ── TikTok Info (free) ──
-TIKTOK_INFO_URL = "https://www.tikwm.com/api/user/info?unique_id="
-
-
 # ── Telegram ID Sorgu ──
 TGID_FREE_LIMIT = 1
 TGID_PACKAGE_25 = 25
@@ -921,25 +905,6 @@ def db_init():
     c.execute("CREATE TABLE IF NOT EXISTS combo_users (user_id INTEGER PRIMARY KEY, free_used INTEGER DEFAULT 0, query_balance INTEGER DEFAULT 0, total_queries INTEGER DEFAULT 0)")
     c.execute("CREATE TABLE IF NOT EXISTS combo_purchases (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, username TEXT, package TEXT, queries INTEGER, stars INTEGER, date TEXT)")
     c.execute('''CREATE TABLE IF NOT EXISTS referrals (
-
-    c.execute("""CREATE TABLE IF NOT EXISTS callbomber_users (
-        user_id INTEGER PRIMARY KEY,
-        query_balance INTEGER DEFAULT 0,
-        total_queries INTEGER DEFAULT 0,
-        premium_until TEXT DEFAULT '',
-        is_premium INTEGER DEFAULT 0
-    )""")
-    c.execute("""CREATE TABLE IF NOT EXISTS callbomber_purchases (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER, username TEXT, package TEXT,
-        queries INTEGER, stars INTEGER, date TEXT
-    )""")
-    c.execute("""CREATE TABLE IF NOT EXISTS callbomber_logs (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER, username TEXT, phone TEXT,
-        status TEXT, detail TEXT, date TEXT
-    )""")
-
         invited_id INTEGER PRIMARY KEY,
         inviter_id INTEGER NOT NULL,
         date TEXT DEFAULT ''
@@ -6393,268 +6358,6 @@ TURKEY_PROMPTS = {
 
 
 
-
-# ══════════════════════════════════════════════════════════════
-#  Call Bomber + TikTok Info
-# ══════════════════════════════════════════════════════════════
-
-def callbomber_init_user(user_id):
-    try:
-        conn = sqlite3.connect(DB_PATH)
-        c = conn.cursor()
-        c.execute("INSERT OR IGNORE INTO callbomber_users (user_id) VALUES (?)", (user_id,))
-        conn.commit()
-        conn.close()
-    except Exception as e:
-        print(f"[CALLBOMBER init] {e}")
-
-def callbomber_get(user_id, col, default=0):
-    try:
-        callbomber_init_user(user_id)
-        conn = sqlite3.connect(DB_PATH)
-        c = conn.cursor()
-        c.execute(f"SELECT {col} FROM callbomber_users WHERE user_id=?", (user_id,))
-        r = c.fetchone()
-        conn.close()
-        return r[0] if r and r[0] is not None else default
-    except Exception:
-        return default
-
-def callbomber_set(user_id, col, val):
-    try:
-        callbomber_init_user(user_id)
-        conn = sqlite3.connect(DB_PATH)
-        c = conn.cursor()
-        c.execute(f"UPDATE callbomber_users SET {col}=? WHERE user_id=?", (val, user_id))
-        conn.commit()
-        conn.close()
-        return True
-    except Exception as e:
-        print(f"[CALLBOMBER set] {e}")
-        return False
-
-def callbomber_get_balance(user_id):
-    return int(callbomber_get(user_id, "query_balance", 0) or 0)
-
-def callbomber_add_balance(user_id, n):
-    callbomber_init_user(user_id)
-    bal = callbomber_get_balance(user_id) + int(n)
-    callbomber_set(user_id, "query_balance", bal)
-    return bal
-
-def is_premium_callbomber(user_id):
-    if user_id == ADMIN_ID:
-        return True
-    try:
-        if not _as_int_flag(callbomber_get(user_id, "is_premium", 0)):
-            return False
-        until = callbomber_get(user_id, "premium_until", "") or ""
-        if not until or until in ("lifetime", "omur", "∞"):
-            return True
-        exp = datetime.strptime(str(until)[:19], "%Y-%m-%d %H:%M:%S")
-        if datetime.now() > exp:
-            callbomber_set(user_id, "is_premium", 0)
-            return False
-        return True
-    except Exception:
-        return False
-
-def set_premium_callbomber(user_id, username="", days=None, stars=0, package_label="Call Bomber"):
-    try:
-        add_user(user_id, username or "", "")
-        callbomber_init_user(user_id)
-        now = datetime.now()
-        now_s = now.strftime("%Y-%m-%d %H:%M:%S")
-        if days is None or days <= 0:
-            until = "lifetime"
-        else:
-            from datetime import timedelta
-            until = (now + timedelta(days=int(days))).strftime("%Y-%m-%d %H:%M:%S")
-        callbomber_set(user_id, "is_premium", 1)
-        callbomber_set(user_id, "premium_until", until)
-        conn = sqlite3.connect(DB_PATH)
-        c = conn.cursor()
-        c.execute(
-            "INSERT INTO callbomber_purchases (user_id,username,package,queries,stars,date) VALUES (?,?,?,?,?,?)",
-            (user_id, username or "", package_label, 0, stars, now_s)
-        )
-        try:
-            c.execute(
-                "INSERT INTO premium_logs (user_id,username,package,amount,date) VALUES (?,?,?,?,?)",
-                (user_id, username or "", package_label, stars, now_s)
-            )
-        except Exception:
-            pass
-        conn.commit()
-        conn.close()
-        return True
-    except Exception as e:
-        print(f"[CALLBOMBER premium] {e}")
-        return False
-
-def callbomber_can_use(user_id):
-    if user_id == ADMIN_ID or is_premium_callbomber(user_id):
-        return True, "premium"
-    if callbomber_get_balance(user_id) > 0:
-        return True, "balance"
-    return False, None
-
-def callbomber_use(user_id):
-    if user_id == ADMIN_ID or is_premium_callbomber(user_id):
-        total = int(callbomber_get(user_id, "total_queries", 0) or 0) + 1
-        callbomber_set(user_id, "total_queries", total)
-        return True
-    bal = callbomber_get_balance(user_id)
-    if bal <= 0:
-        return False
-    callbomber_set(user_id, "query_balance", bal - 1)
-    total = int(callbomber_get(user_id, "total_queries", 0) or 0) + 1
-    callbomber_set(user_id, "total_queries", total)
-    return True
-
-def callbomber_status_text(user_id):
-    if user_id == ADMIN_ID:
-        return "Admin — Sinirsiz"
-    if is_premium_callbomber(user_id):
-        until = callbomber_get(user_id, "premium_until", "") or ""
-        if until in ("lifetime", "omur", "∞", ""):
-            return "Premium — Omur boyu"
-        return f"Premium — {until}"
-    return f"Bakiye: {callbomber_get_balance(user_id)} hak"
-
-def callbomber_send_otp(phone):
-    """Turkiye (+90 / 05XXXXXXXXX) numarasina OTP/Call istek."""
-    raw = re.sub(r"\D", "", str(phone or ""))
-    # 905XXXXXXXXX -> 05XXXXXXXXX ; 5XXXXXXXXX -> 05XXXXXXXXX
-    if raw.startswith("90") and len(raw) == 12:
-        raw = "0" + raw[2:]
-    elif raw.startswith("5") and len(raw) == 10:
-        raw = "0" + raw
-    if not re.match(r"^05\d{9}$", raw):
-        return False, "Gecersiz numara. Format: 05XXXXXXXXX veya +905XXXXXXXXX (TR)"
-    # Upstream API (basa) BD format bekler; TR numarayi oldugu gibi deneriz
-    payload = json.dumps({"mobileNum": raw, "operationType": 5})
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
-        "Accept": "application/json, text/plain, */*",
-        "Content-Type": "application/json",
-        "language": "TR",
-        "authorization": CALLBOMBER_AUTH,
-        "merchant": CALLBOMBER_MERCHANT,
-        "origin": "https://www.basa18.com",
-        "referer": "https://www.basa18.com/m/myAccount/index",
-        "x-timestamp": str(int(time.time() * 1000)),
-    }
-    try:
-        r = requests.post(CALLBOMBER_API_URL, data=payload, headers=headers, timeout=30, verify=False)
-        try:
-            data = r.json()
-        except Exception:
-            data = r.text
-        ok = 200 <= r.status_code < 300
-        return ok, data
-    except Exception as e:
-        return False, str(e)
-
-def callbomber_log(user_id, username, phone, status, detail=""):
-    try:
-        conn = sqlite3.connect(DB_PATH)
-        c = conn.cursor()
-        c.execute(
-            "INSERT INTO callbomber_logs (user_id,username,phone,status,detail,date) VALUES (?,?,?,?,?,?)",
-            (user_id, username or "", phone, status, str(detail)[:500],
-             datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
-        )
-        conn.commit()
-        conn.close()
-    except Exception:
-        pass
-
-def tiktok_info_lookup(username):
-    username = str(username or "").strip().lstrip("@")
-    if not username:
-        return False, "Username gerekli"
-    url = TIKTOK_INFO_URL + quote(username, safe="")
-    try:
-        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30, verify=False)
-        data = r.json()
-    except Exception as e:
-        return False, str(e)
-    if not data or not data.get("data"):
-        return False, "API yanit vermedi / kullanici bulunamadi"
-    user = data["data"].get("user") or {}
-    stats = data["data"].get("stats") or {}
-    unique_id = user.get("unique_id") or user.get("uniqueId") or username
-    info = {
-        "username": "@" + str(unique_id),
-        "user_id": user.get("uid") or user.get("id") or "",
-        "name": user.get("nickname") or "—",
-        "verified": "Yes" if user.get("verified") else "No",
-        "private_account": "Yes" if user.get("private_account") else "No",
-        "region": user.get("region") or "—",
-        "followers": stats.get("followerCount", 0),
-        "following": stats.get("followingCount", 0),
-        "likes": stats.get("heart", 0),
-        "videos": stats.get("videoCount", 0),
-        "friends": stats.get("friendCount", 0),
-        "sec_uid": user.get("sec_uid") or user.get("secUid") or "",
-        "bio": user.get("signature") or "",
-        "profile_url": f"https://www.tiktok.com/@{unique_id}",
-        "avatar": html.unescape(str(user.get("avatar") or user.get("avatarLarger") or "")),
-    }
-    return True, info
-
-def format_tiktok_info(info):
-    return (
-        "🎵 <b>TikTok Info</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━\n"
-        f"👤 Username: <code>{html.escape(str(info.get('username','')))}</code>\n"
-        f"🆔 User ID: <code>{html.escape(str(info.get('user_id','')))}</code>\n"
-        f"📛 Name: {html.escape(str(info.get('name','')))}\n"
-        f"✅ Verified: {info.get('verified')}\n"
-        f"🔒 Private: {info.get('private_account')}\n"
-        f"🌍 Region: {html.escape(str(info.get('region','')))}\n"
-        f"👥 Followers: <b>{info.get('followers',0)}</b>\n"
-        f"➡️ Following: <b>{info.get('following',0)}</b>\n"
-        f"❤️ Likes: <b>{info.get('likes',0)}</b>\n"
-        f"🎬 Videos: <b>{info.get('videos',0)}</b>\n"
-        f"🤝 Friends: <b>{info.get('friends',0)}</b>\n"
-        f"🔑 sec_uid: <code>{html.escape(str(info.get('sec_uid','')))}</code>\n"
-        f"📝 Bio: {html.escape(str(info.get('bio','') or '—')[:300])}\n"
-        f"🔗 {html.escape(str(info.get('profile_url','')))}\n"
-        "━━━━━━━━━━━━━━━━━━━━━"
-    )
-
-def callbomber_kb(user_id):
-    mk = InlineKeyboardMarkup(row_width=1)
-    st = callbomber_status_text(user_id)
-    mk.add(_btn(f"Durum: {st}", "noop", icon="stats"))
-    can, _ = callbomber_can_use(user_id)
-    if can:
-        mk.add(_btn("OTP Gonder", "callbomber_send", "success", icon="sms"))
-    mk.add(_btn("Paket / Uyelik Al", "callbomber_packages", "primary", icon="premium"))
-    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
-    return mk
-
-def callbomber_packages_kb():
-    mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn(f"1 Hak — {CALLBOMBER_PKG_1[1]}", "callbomber_buy_q_1", "success", icon="star"))
-    mk.add(_btn(f"3 Hak — {CALLBOMBER_PKG_3[1]}", "callbomber_buy_q_3", "success", icon="star"))
-    mk.add(_btn(f"4 Hak — {CALLBOMBER_PKG_4[1]}", "callbomber_buy_q_4", "primary", icon="star"))
-    mk.add(_btn(f"5 Hak — {CALLBOMBER_PKG_5[1]}", "callbomber_buy_q_5", "primary", icon="star"))
-    mk.add(_btn(f"1 Gunluk — {CALLBOMBER_TIME_1D[1]}", "callbomber_buy_t_1", "success", icon="calendar"))
-    mk.add(_btn(f"1 Hafta — {CALLBOMBER_TIME_7D[1]}", "callbomber_buy_t_7", "primary", icon="calendar"))
-    mk.add(_btn(f"1 Ay — {CALLBOMBER_TIME_30D[1]}", "callbomber_buy_t_30", "danger", icon="calendar"))
-    mk.add(_btn("Geri", "tool_callbomber", "danger", icon="back"))
-    return mk
-
-def ttinfo_kb():
-    mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn("Username Sorgula", "ttinfo_query", "success", icon="search"))
-    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
-    return mk
-
-
 def tools_kb(user_id):
     """Sadece hareketli icon_custom_emoji_id. Metinde emoji yok. Ayirici yok."""
     mk = InlineKeyboardMarkup(row_width=2)
@@ -6691,10 +6394,6 @@ def tools_kb(user_id):
         _btn("CC Generator", "menu_lmnx", "danger", icon="card"),
     )
     mk.add(_btn("Kamera Sizma", "tool_camera", "danger", icon="camera"))
-    mk.add(
-        _btn("Call Bomber", "tool_callbomber", "danger", icon="phone"),
-        _btn("TikTok Info", "tool_ttinfo", "success", icon="music"),
-    )
     mk.add(_btn("Ana Menu", "goto_home", "success", icon="home"))
     return mk
 
@@ -9858,7 +9557,6 @@ def register_handlers(bot_instance):
         mk.add(
             _btn("SMS Premium Ver", "adm_sms_give", "success", icon="premium"),
             _btn("Kamera Üyelik Ver", "adm_camera_give", "success", icon="camera"),
-            _btn("Call Bomber Uyelik Ver", "adm_callbomber_give", "success", icon="sms"),
         )
         mk.add(_sep("BAKİYE"))
         mk.add(
@@ -10161,65 +9859,6 @@ def register_handlers(bot_instance):
             _send_php2py_result(msg, bot_instance, php_src, "code.php")
             return
         txt = (msg.text or "").strip()
-        
-        st_new = USER_STATES.get(uid) or {}
-        if st_new.get("action") == "callbomber_phone":
-            phone = (msg.text or "").strip()
-            USER_STATES.pop(uid, None)
-            can, how = callbomber_can_use(uid)
-            if not can:
-                bot_instance.reply_to(msg, "Hak/uyelik yok.", reply_markup=callbomber_packages_kb())
-                return
-            wait = bot_instance.reply_to(msg, "OTP gonderiliyor...")
-            ok, result = callbomber_send_otp(phone)
-            if ok:
-                callbomber_use(uid)
-                callbomber_log(uid, msg.from_user.username or "", phone, "OK", str(result)[:300])
-                bot_instance.reply_to(
-                    msg,
-                    f"✅ OTP istek gonderildi.\n📱 <code>{html.escape(phone)}</code>\n📊 {callbomber_status_text(uid)}",
-                    parse_mode="HTML",
-                    reply_markup=callbomber_kb(uid),
-                )
-            else:
-                callbomber_log(uid, msg.from_user.username or "", phone, "FAIL", str(result)[:300])
-                bot_instance.reply_to(msg, f"❌ Basarisiz: {html.escape(str(result)[:400])}", parse_mode="HTML")
-            try:
-                bot_instance.delete_message(msg.chat.id, wait.message_id)
-            except Exception:
-                pass
-            return
-        if st_new.get("action") == "ttinfo_user":
-            uname = (msg.text or "").strip()
-            USER_STATES.pop(uid, None)
-            wait = bot_instance.reply_to(msg, "TikTok sorgulaniyor...")
-            ok, info = tiktok_info_lookup(uname)
-            try:
-                bot_instance.delete_message(msg.chat.id, wait.message_id)
-            except Exception:
-                pass
-            if ok:
-                bot_instance.reply_to(msg, format_tiktok_info(info), parse_mode="HTML", reply_markup=ttinfo_kb())
-            else:
-                bot_instance.reply_to(msg, f"❌ {html.escape(str(info)[:300])}", parse_mode="HTML", reply_markup=ttinfo_kb())
-            return
-
-        
-        _st_callbomber = USER_STATES.get(uid) or {}
-        if uid == ADMIN_ID and _st_callbomber.get("action") == "adm_callbomber_give":
-            USER_STATES.pop(uid, None)
-            tid, tuname = _resolve_target((msg.text or "").strip())
-            if not tid:
-                bot_instance.reply_to(msg, "Kullanici bulunamadi.")
-                return
-            set_premium_callbomber(tid, tuname or str(tid), days=None, stars=0, package_label="Admin Call Bomber Omur")
-            bot_instance.reply_to(msg, f"✅ Call Bomber Premium verildi: <code>{tid}</code>", parse_mode="HTML")
-            try:
-                bot_instance.send_message(tid, "🎁 Admin sana Call Bomber Premium (sinirsiz) verdi!")
-            except Exception:
-                pass
-            return
-
         keys = MENU_KEYS.get(lang(uid), MENU_KEYS["tr"])
         # Esnek eslestirme (emoji / bosluk farklari)
         def _mk(k):
@@ -10467,119 +10106,6 @@ def register_handlers(bot_instance):
                 except Exception as e:
                     print(f"[menu_help] {e}")
                 return
-
-            if data == "tool_callbomber":
-                _ack()
-                try:
-                    clear_user_flow(bot_instance, uid, cid)
-                except Exception:
-                    pass
-                txt = (
-                    "💥 <b>Call Bomber</b>\n"
-                    "━━━━━━━━━━━━━━━━━━━━━\n"
-                    "Turkiye (+90) numaralarina Call Bomber.\n"
-                    f"📊 {callbomber_status_text(uid)}\n"
-                    "Format: <code>05XXXXXXXXX</code> / <code>+905XXXXXXXXX</code>"
-                )
-                try:
-                    bot_instance.edit_message_text(txt, cid, mid, reply_markup=callbomber_kb(uid), parse_mode="HTML")
-                except Exception:
-                    bot_instance.send_message(cid, txt, reply_markup=callbomber_kb(uid), parse_mode="HTML")
-                return
-            if data == "callbomber_packages":
-                _ack()
-                bot_instance.send_message(cid, "Call Bomber paketleri:", reply_markup=callbomber_packages_kb())
-                return
-            if data == "callbomber_send":
-                _ack()
-                can, how = callbomber_can_use(uid)
-                if not can:
-                    bot_instance.send_message(cid, "Hak/uyelik yok. Paket al:", reply_markup=callbomber_packages_kb())
-                    return
-                USER_STATES[uid] = {"action": "callbomber_phone"}
-                bot_instance.send_message(
-                    cid,
-                    "Turkiye telefon numarasi gonder:\n<code>05XXXXXXXXX</code> veya <code>+905XXXXXXXXX</code>",
-                    parse_mode="HTML",
-                )
-                return
-            if data == "tool_ttinfo":
-                _ack()
-                try:
-                    clear_user_flow(bot_instance, uid, cid)
-                except Exception:
-                    pass
-                txt = (
-                    "🎵 <b>TikTok Info</b> (Ucretsiz)\n"
-                    "━━━━━━━━━━━━━━━━━━━━━\n"
-                    "TikTok kullanici bilgisi sorgula.\n"
-                    "Username gonder (ornek: <code>tiktok</code>)"
-                )
-                try:
-                    bot_instance.edit_message_text(txt, cid, mid, reply_markup=ttinfo_kb(), parse_mode="HTML")
-                except Exception:
-                    bot_instance.send_message(cid, txt, reply_markup=ttinfo_kb(), parse_mode="HTML")
-                return
-            if data == "ttinfo_query":
-                _ack()
-                USER_STATES[uid] = {"action": "ttinfo_user"}
-                bot_instance.send_message(cid, "TikTok username gonder (basinda @ olmadan da olur):")
-                return
-
-            if data.startswith("callbomber_buy_q_"):
-                _ack()
-                qty = data.replace("callbomber_buy_q_", "")
-                pkg_map = {"1": CALLBOMBER_PKG_1, "3": CALLBOMBER_PKG_3, "4": CALLBOMBER_PKG_4, "5": CALLBOMBER_PKG_5}
-                if qty not in pkg_map:
-                    return
-                q, stars = pkg_map[qty]
-                try:
-                    bot_instance.send_invoice(
-                        cid,
-                        title=f"Call Bomber {q} Hak",
-                        description=f"{q} adet Call Bomber hakki",
-                        invoice_payload=f"callbomber_q_{qty}",
-                        provider_token="",
-                        currency="XTR",
-                        prices=[LabeledPrice(f"{q} Hak", stars)],
-                    )
-                except Exception as e:
-                    bot_instance.send_message(cid, f"Fatura hatasi: {e}")
-                return
-            if data.startswith("callbomber_buy_t_"):
-                _ack()
-                days = data.replace("callbomber_buy_t_", "")
-                tmap = {"1": CALLBOMBER_TIME_1D, "7": CALLBOMBER_TIME_7D, "30": CALLBOMBER_TIME_30D}
-                if days not in tmap:
-                    return
-                d, stars = tmap[days]
-                try:
-                    bot_instance.send_invoice(
-                        cid,
-                        title=f"Call Bomber {d} Gun",
-                        description=f"{d} gun sinirsiz Call Bomber",
-                        invoice_payload=f"callbomber_t_{days}",
-                        provider_token="",
-                        currency="XTR",
-                        prices=[LabeledPrice(f"{d} Gun", stars)],
-                    )
-                except Exception as e:
-                    bot_instance.send_message(cid, f"Fatura hatasi: {e}")
-                return
-
-
-            if data == "adm_callbomber_give":
-                if uid != ADMIN_ID:
-                    return
-                _ack()
-                USER_STATES[uid] = {"action": "adm_callbomber_give"}
-                bot_instance.send_message(
-                    cid,
-                    "Call Bomber Uyelik Ver\nTelegram ID gir:\n<code>123456789</code>\n\nSinirsiz (omur boyu) verilir.",
-                    parse_mode="HTML",
-                )
-                return
-
             if data == "goto_tools":
                 try:
                     bot_instance.answer_callback_query(call.id)
@@ -12485,32 +12011,6 @@ def register_handlers(bot_instance):
             return
         username = msg.from_user.username or msg.from_user.first_name or str(uid)
         payload = msg.successful_payment.invoice_payload
-
-
-        if payload.startswith("callbomber_q_"):
-            qty = payload.replace("callbomber_q_", "")
-            pkg_map = {"1": CALLBOMBER_PKG_1, "3": CALLBOMBER_PKG_3, "4": CALLBOMBER_PKG_4, "5": CALLBOMBER_PKG_5}
-            if qty in pkg_map:
-                q, stars = pkg_map[qty]
-                callbomber_add_balance(uid, q)
-                conn = sqlite3.connect(DB_PATH)
-                c = conn.cursor()
-                c.execute(
-                    "INSERT INTO callbomber_purchases (user_id,username,package,queries,stars,date) VALUES (?,?,?,?,?,?)",
-                    (uid, username, f"{q} Hak", q, stars, datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
-                )
-                conn.commit(); conn.close()
-                bot_instance.reply_to(msg, f"✅ Call Bomber +{q} hak eklendi!\nBakiye: {callbomber_get_balance(uid)}")
-                return
-        if payload.startswith("callbomber_t_"):
-            days = payload.replace("callbomber_t_", "")
-            tmap = {"1": CALLBOMBER_TIME_1D, "7": CALLBOMBER_TIME_7D, "30": CALLBOMBER_TIME_30D}
-            if days in tmap:
-                d, stars = tmap[days]
-                set_premium_callbomber(uid, username, days=int(d), stars=stars, package_label=f"Call Bomber {d}g")
-                bot_instance.reply_to(msg, f"✅ Call Bomber {d} gun uyelik aktif!\n{callbomber_status_text(uid)}")
-                return
-
 
         # Türkiye hak / süre paketleri
         if payload.startswith("turkey_q_"):
