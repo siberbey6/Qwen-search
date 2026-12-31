@@ -676,6 +676,24 @@ CUSTOM_EMOJI = {
 # ── Animated Telegram Custom Emojis (tg-emoji) ──
 _SORTED_CUSTOM_EMOJI = sorted(CUSTOM_EMOJI.items(), key=lambda x: (-len(x[0]), x[0]))
 
+# Eksik karakter → en yakin hareketli emoji (mesaj metinleri icin)
+_CUSTOM_ALIASES = {
+    "🔎": "🔍", "📧": "✉️", "📩": "✉️", "📂": "📋", "📁": "📋", "📦": "📥",
+    "💣": "💥", "📷": "🖼", "📸": "🖼", "🏆": "🥇", "◀️": "⬅️", "◀": "⬅️",
+    "🐍": "🤖", "📱": "💻", "📞": "💻", "👨‍👩‍👧": "👤", "🔌": "⚙️",
+    "🇹🇷": "🌐", "⬅️": "➡️",
+}
+for _src, _dst in _CUSTOM_ALIASES.items():
+    if _src not in CUSTOM_EMOJI and _dst in CUSTOM_EMOJI:
+        CUSTOM_EMOJI[_src] = CUSTOM_EMOJI[_dst]
+# ⬅️ yoksa ➡️ kullan
+if "⬅️" not in CUSTOM_EMOJI and "➡" in CUSTOM_EMOJI:
+    CUSTOM_EMOJI["⬅️"] = CUSTOM_EMOJI["➡"]
+    CUSTOM_EMOJI["◀"] = CUSTOM_EMOJI["➡"]
+    CUSTOM_EMOJI["◀️"] = CUSTOM_EMOJI["➡"]
+_SORTED_CUSTOM_EMOJI = sorted(CUSTOM_EMOJI.items(), key=lambda x: (-len(x[0]), x[0]))
+
+
 def ce(text):
     """Convert plain emojis to Telegram animated custom emoji HTML tags.
     Idempotent: does not re-wrap emojis that are already inside <tg-emoji> tags.
@@ -1854,7 +1872,7 @@ def log_api_kb(user_id):
         style = "success" if cur == key else "primary"
         mk.add(_btn(f"{ico} {label}", f"setlogapi_{key}", style))
     mk.add(_btn("🔍 Domain Log Çek", "log_search", "success"))
-    mk.add(_btn("◀️ Geri", "tool_log", "danger"))
+    mk.add(_btn("Geri", "tool_log", "danger", icon="back"))
     return mk
 
 # ══════════════════════════════════════════════════════════════
@@ -2045,10 +2063,10 @@ def accid_kb(user_id):
     else:
         durum = f"Free: {free_left}/{ACCID_FREE_LIMIT}  |  Bakiye: {balance}"
     mk.add(_btn(f"{durum}", "noop"))
-    mk.add(_btn("🔍 Sorgu Yap", "accid_search", "primary"))
-    mk.add(_btn("Paket Satın Al", "accid_packages", "success"))
-    mk.add(_btn("İstatistiklerim", "accid_my_stats", "primary"))
-    mk.add(_btn("◀️ Geri", "goto_tools", "danger"))
+    mk.add(_btn("Sorgu Yap", "accid_search", "primary", icon="search"))
+    mk.add(_btn("Paket Satın Al", "accid_packages", "success", icon="gift"))
+    mk.add(_btn("İstatistiklerim", "accid_my_stats", "primary", icon="stats"))
+    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def accid_packages_kb():
@@ -2056,7 +2074,7 @@ def accid_packages_kb():
     mk.add(_btn(f"{ACCID_PACKAGE_25} Sorgu — {ACCID_PRICE_25} ⭐", "accid_buy_25", "success"))
     mk.add(_btn(f"{ACCID_PACKAGE_45} Sorgu — {ACCID_PRICE_45} ⭐", "accid_buy_45", "primary"))
     mk.add(_btn(f"{ACCID_PACKAGE_95} Sorgu — {ACCID_PRICE_95} ⭐", "accid_buy_95", "danger"))
-    mk.add(_btn("◀️ Geri", "tool_tgid", "danger"))
+    mk.add(_btn("Geri", "tool_tgid", "danger", icon="back"))
     return mk
 
 def tgid_init_user(user_id):
@@ -3212,8 +3230,8 @@ def capture_keyboard(user_id):
         else:
             mk.add(_btn(f"{i}. {CAPTURE_NAMES[i]}", f"capture_{i}", "primary"))
     if not is_prem:
-        mk.add(_btn("Premium Satın Al (400⭐)", "buy_premium", "success"))
-    mk.add(_btn("◀️ Geri", "goto_hotmail", "danger"))
+        mk.add(_btn("Premium Satın Al (400⭐)", "buy_premium", "success", icon="premium"))
+    mk.add(_btn("Geri", "goto_hotmail", "danger", icon="back"))
     return mk
 
 def capture_get_token(email, password):
@@ -3565,7 +3583,10 @@ EMOJI_IDS = {
 }
 
 def _btn(txt, cd, style=None, icon=None):
-    """style: primary|success|danger — icon: EMOJI_IDS key veya dogrudan emoji_id str"""
+    """style: primary|success|danger
+    icon: EMOJI_IDS anahtari (ornek: "sms", "log") | emoji karakteri | numeric emoji_id
+    Her butona mumkunse hareketli custom emoji (icon_custom_emoji_id) atanir.
+    """
     b = InlineKeyboardButton(txt, callback_data=cd)
     if style in ("primary", "success", "danger", "blue", "green", "red"):
         style = {"blue": "primary", "green": "success", "red": "danger"}.get(style, style)
@@ -3573,8 +3594,49 @@ def _btn(txt, cd, style=None, icon=None):
             b.style = style
         except Exception:
             pass
-    # Premium custom emoji simdilik kapali (Telegram Premium gerekir)
-    # if icon: ... icon_custom_emoji_id
+    eid = None
+    if icon is not None:
+        ic = str(icon).strip()
+        if ic.isdigit():
+            eid = ic
+        elif ic in EMOJI_IDS:
+            eid = str(EMOJI_IDS[ic])
+        elif ic in CUSTOM_EMOJI:
+            eid = str(CUSTOM_EMOJI[ic])
+        else:
+            for em, _eid in _SORTED_CUSTOM_EMOJI:
+                if em in ic:
+                    eid = str(_eid)
+                    break
+    if not eid and isinstance(txt, str):
+        for em, _eid in _SORTED_CUSTOM_EMOJI:
+            if em in txt:
+                eid = str(_eid)
+                break
+        # Bilinen servis metinlerinden yedek eslestirme
+        if not eid:
+            low = txt.lower()
+            _hint = {
+                "turkiye": "turkey", "türkiye": "turkey", "searchx": "searchx",
+                "ip bilgi": "internet", "dns": "dns", "proxy": "proxy",
+                "url scan": "search", "site copy": "site", "video": "video",
+                "müzik": "music", "muzik": "music", "bot ekle": "telegram",
+                "php": "python", "sms": "sms", "hotmail": "hotmail",
+                "log": "log", "kamera": "image", "combo": "download",
+                "geri": "back", "ana menü": "home", "ana menu": "home",
+                "premium": "premium", "davet": "gift", "istatistik": "stats",
+                "profil": "profile", "yardım": "search", "api": "settings",
+                "sorgu": "search", "paket": "gift", "exif": "exif",
+            }
+            for key, ekey in _hint.items():
+                if key in low and ekey in EMOJI_IDS:
+                    eid = str(EMOJI_IDS[ekey])
+                    break
+    if eid:
+        try:
+            b.icon_custom_emoji_id = str(eid)
+        except Exception:
+            pass
     return b
 
 # telebot: style + icon_custom_emoji_id JSON'a yaz
@@ -3600,28 +3662,28 @@ def hotmail_keyboard(user_id):
     keywords = get_user_keywords(user_id)
     limit_text = get_keyword_limit_text(user_id)
     is_prem = is_premium(user_id)
-    mk.add(_sep("📧 HOTMAIL CHECKER"))
+    mk.add(_sep("HOTMAIL CHECKER"))
     if is_prem:
-        mk.add(_btn("🚀 Hotmail Tarama Başlat", "hotmail_start", "success"))
+        mk.add(_btn("Hotmail Tarama Başlat", "hotmail_start", "success", icon="hotmail"))
     else:
-        mk.add(_btn("📧 Hotmail Tarama (3000 satır)", "hotmail_start", "primary"))
+        mk.add(_btn("Hotmail Tarama (3000 satır)", "hotmail_start", "primary", icon="hotmail"))
     mk.add(_sep(f"KEYWORDLER ({len(keywords)}/{limit_text})"))
     for kw in keywords[:10]:
-        mk.add(_btn(f"{kw}", "noop", None, "pin" if False else "search"))
-    mk.add(_btn("Keyword Ekle", "hotmail_addkw", "success"))
-    mk.add(_btn("Keyword Sil", "hotmail_delkw", "danger"))
-    mk.add(_btn("Keywordleri Sıfırla", "hotmail_resetkw", "danger"))
+        mk.add(_btn(f"{kw}", "noop", None, icon="pin"))
+    mk.add(_btn("Keyword Ekle", "hotmail_addkw", "success", icon="plus"))
+    mk.add(_btn("Keyword Sil", "hotmail_delkw", "danger", icon="trash"))
+    mk.add(_btn("Keywordleri Sıfırla", "hotmail_resetkw", "danger", icon="refresh"))
     mk.add(_sep("CAPTURE TOOL"))
     if is_prem:
-        mk.add(_btn("Capture Tarama Başlat", "capture_menu", "success"))
+        mk.add(_btn("Capture Tarama Başlat", "capture_menu", "success", icon="search"))
     else:
         capture_left = get_capture_limit_text(user_id)
-        mk.add(_btn(f"Capture Tool ({capture_left})", "capture_menu", "primary"))
+        mk.add(_btn(f"Capture Tool ({capture_left})", "capture_menu", "primary", icon="search"))
     if is_prem:
-        mk.add(_btn("Premium Aktif", "noop"))
+        mk.add(_btn("Premium Aktif", "noop", icon="premium"))
     else:
-        mk.add(_btn("Premium Satın Al (400⭐)", "buy_premium", "success"))
-    mk.add(_btn(s(user_id, "back_btn"), "goto_tools", "danger"))
+        mk.add(_btn("Premium Satın Al (400⭐)", "buy_premium", "success", icon="premium"))
+    mk.add(_btn(s(user_id, "back_btn"), "goto_tools", "danger", icon="back"))
     return mk
 
 # LeakSights (opsiyonel — yoksa OSINT menusu bos kalir, bot crash olmaz)
@@ -3909,11 +3971,11 @@ def searchx_packages_kb():
 def lmnx_main_kb(user_id):
     mk = InlineKeyboardMarkup(row_width=1)
     if user_id == ADMIN_ID or is_premium_lmnx(user_id):
-        mk.add(_btn("SearchX Premium Aktif", "noop"))
+        mk.add(_btn("SearchX Premium Aktif", "noop", icon="premium"))
     else:
-        mk.add(_btn("💎 SearchX Premium Al", "buy_lmnx", "success"))
+        mk.add(_btn("SearchX Premium Al", "buy_lmnx", "success", icon="premium"))
     mk.add(_btn("Premium içeriği neler?", "lmnx_info", "primary", "info_bw" if False else "search"))
-    mk.add(_btn("🎁 Davet et — Kazan", "ref_panel_sx", "success"))
+    mk.add(_btn("Davet et — Kazan", "ref_panel_sx", "success", icon="gift"))
     for cat, (title, keys) in LMNX_CATS.items():
         tag = "" if (user_id == ADMIN_ID or is_premium_lmnx(user_id)) else " 🔒"
         # kategori ikonlari
@@ -3922,7 +3984,7 @@ def lmnx_main_kb(user_id):
             "intel": "search", "card": "card", "mail": "hotmail",
         }.get(cat, "searchx")
         mk.add(_btn(f"{title}{tag}", f"lmnx_cat_{cat}", "primary", cat_icon))
-    mk.add(_btn("◀️ Geri", "goto_tools", "danger"))
+    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def lmnx_cat_kb(user_id, cat):
@@ -4339,7 +4401,7 @@ def vesika_packages_kb():
     mk.add(_btn(f"🪪 {VESIKA_PACKAGE_5} Vesika — {VESIKA_PRICE_5} ⭐", "vesika_buy_5", "primary"))
     mk.add(_btn(f"🪪 {VESIKA_PACKAGE_15} Vesika — {VESIKA_PRICE_15} ⭐", "vesika_buy_15", "success"))
     mk.add(_btn(f"🪪 {VESIKA_PACKAGE_30} Vesika — {VESIKA_PRICE_30} ⭐", "vesika_buy_30", "danger"))
-    mk.add(_btn("◀️ Türkiye Menü", "menu_turkey", "primary"))
+    mk.add(_btn("Türkiye Menü", "menu_turkey", "primary", icon="turkey"))
     return mk
 
 def vesika_no_balance_text(user_id):
@@ -4517,7 +4579,7 @@ def turkey_packages_kb():
     mk.add(_btn(f"⏱ Haftalık (7g) — 300 ⭐", "turkey_buy_t_7", "success"))
     mk.add(_btn(f"⏱ Aylık (30g) — 500 ⭐", "turkey_buy_t_30", "danger"))
     mk.add(_btn("💬 Sınırsız — @dijitaliz", "turkey_unlimited_info", "primary"))
-    mk.add(_btn("◀️ Türkiye Menü", "menu_turkey", "primary"))
+    mk.add(_btn("Türkiye Menü", "menu_turkey", "primary", icon="turkey"))
     return mk
 
 def turkey_no_balance_text(user_id):
@@ -4609,7 +4671,7 @@ def mobius_packages_kb():
     mk.add(_btn(f"🔍 {MOBIUS_PACKAGE_75} Sorgu — {MOBIUS_PRICE_75} ⭐", "mobius_buy_75", "success"))
     mk.add(_btn(f"🔍 {MOBIUS_PACKAGE_300} Sorgu — {MOBIUS_PRICE_300} ⭐", "mobius_buy_300", "primary"))
     mk.add(_btn(f"🔍 {MOBIUS_PACKAGE_1000} Sorgu — {MOBIUS_PRICE_1000} ⭐", "mobius_buy_1000", "danger"))
-    mk.add(_btn("◀️ Geri", "tool_mobius", "danger"))
+    mk.add(_btn("Geri", "tool_mobius", "danger", icon="back"))
     return mk
 
 def mobius_kb(user_id):
@@ -4621,10 +4683,10 @@ def mobius_kb(user_id):
     else:
         durum = f"🆓 Free: {free_left}/{MOBIUS_FREE_LIMIT}  |  💰 Bakiye: {bal}"
     mk.add(_btn(f"📊 {durum}", "noop"))
-    mk.add(_btn("🔍 Sorgu Yap", "mobius_search", "primary"))
-    mk.add(_btn("💎 Paket Satın Al", "mobius_packages", "success"))
-    mk.add(_btn("📊 İstatistiklerim", "mobius_stats", "primary"))
-    mk.add(_btn("◀️ Geri", "goto_tools", "danger"))
+    mk.add(_btn("Sorgu Yap", "mobius_search", "primary", icon="search"))
+    mk.add(_btn("Paket Satın Al", "mobius_packages", "success", icon="gift"))
+    mk.add(_btn("İstatistiklerim", "mobius_stats", "primary", icon="stats"))
+    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def mobius_no_balance_text(user_id):
@@ -4702,7 +4764,7 @@ def mobius_type_kb():
         _btn("🏢 Tüzel kişi", "mobius_t_company", "primary"),
         _btn("🔍 Otomatik", "mobius_t_auto", "success"),
     )
-    mk.add(_btn("◀️ Geri", "tool_mobius", "danger"))
+    mk.add(_btn("Geri", "tool_mobius", "danger", icon="back"))
     return mk
 
 _MOBIUS_TYPE_LABEL = {
@@ -6374,45 +6436,46 @@ def tools_kb(user_id):
       success (yesil) = ana / medya
       primary (mavi)  = bilgi / network
       danger  (kirmizi) = hassas
+    Her butonda hareketli custom emoji (icon_custom_emoji_id).
     """
     mk = InlineKeyboardMarkup(row_width=2)
     mk.add(
-        _btn("🇹🇷 Türkiye Sorguları", "menu_turkey", "danger"),
-        _btn("SearchX 😈", "menu_lmnx", "primary"),
+        _btn("Türkiye Sorguları", "menu_turkey", "danger", icon="turkey"),
+        _btn("SearchX", "menu_lmnx", "primary", icon="searchx"),
     )
-    mk.add(_sep("🔍 ARAÇLAR"))
+    mk.add(_sep("ARAÇLAR"))
     mk.add(
-        _btn("🌐 IP Bilgi", "tool_ipinfo", "primary"),
-        _btn("🔎 DNS Sorgu", "tool_dns", "primary"),
-    )
-    mk.add(
-        _btn("📸 EXIF Metadata", "tool_exif", "primary"),
-        _btn("🛡️ Proxy Check", "tool_proxycheck", "primary"),
+        _btn("IP Bilgi", "tool_ipinfo", "primary", icon="internet"),
+        _btn("DNS Sorgu", "tool_dns", "primary", icon="dns"),
     )
     mk.add(
-        _btn("🔍 URL Scan", "tool_urlscan", "primary"),
-        _btn("🌐 Site Copy", "tool_sitecopy", "primary"),
-    )
-    mk.add(_sep("🎥 MEDYA"))
-    mk.add(
-        _btn("🎥 Video İndir", "tool_video", "success"),
-        _btn("🎵 Müzik İndir", "tool_music", "success"),
+        _btn("EXIF Metadata", "tool_exif", "primary", icon="exif"),
+        _btn("Proxy Check", "tool_proxycheck", "primary", icon="proxy"),
     )
     mk.add(
-        _btn("🤖 Bot Ekle", "tool_addbot", "success"),
-        _btn("🐍 PHP→Python", "tool_php2py", "primary"),
+        _btn("URL Scan", "tool_urlscan", "primary", icon="search"),
+        _btn("Site Copy", "tool_sitecopy", "primary", icon="site"),
     )
-    mk.add(_sep("⚡ ÖZEL"))
+    mk.add(_sep("MEDYA"))
     mk.add(
-        _btn("💣 SMS Bomber", "tool_smsbomb", "danger"),
-        _btn("📧 Hotmail Checker", "tool_hotmail", "danger"),
+        _btn("Video İndir", "tool_video", "success", icon="video"),
+        _btn("Müzik İndir", "tool_music", "success", icon="music"),
     )
     mk.add(
-        _btn("📂 Log Çekme", "tool_log", "danger"),
-        _btn("💳 CC Gen (SearchX)", "menu_lmnx", "danger"),
+        _btn("Bot Ekle", "tool_addbot", "success", icon="telegram"),
+        _btn("PHP→Python", "tool_php2py", "primary", icon="python"),
     )
-    mk.add(_btn("Kamera Sızma 📷", "tool_camera", "danger"))
-    mk.add(_btn("🏠 Ana Menü", "goto_home", "success"))
+    mk.add(_sep("ÖZEL"))
+    mk.add(
+        _btn("SMS Bomber", "tool_smsbomb", "danger", icon="sms"),
+        _btn("Hotmail Checker", "tool_hotmail", "danger", icon="hotmail"),
+    )
+    mk.add(
+        _btn("Log Çekme", "tool_log", "danger", icon="log"),
+        _btn("CC Gen (SearchX)", "menu_lmnx", "danger", icon="card"),
+    )
+    mk.add(_btn("Kamera Sızma", "tool_camera", "danger", icon="image"))
+    mk.add(_btn("Ana Menü", "goto_home", "success", icon="home"))
     return mk
 
 def log_kb(user_id):
@@ -6420,18 +6483,18 @@ def log_kb(user_id):
     durum = get_log_limit_text(user_id)
     api_n = log_api_name(log_api_pref(user_id))
     if is_premium_log(user_id) or user_id == ADMIN_ID:
-        mk.add(_btn(f"LOG Premium Aktif — {durum}", "noop"))
-        mk.add(_btn(f"🔌 API: {api_n}", "noop"))
-        mk.add(_btn("🔍 Domain Log Çek", "log_search", "primary"))
-        mk.add(_btn("⚙️ API Değiştir", "log_api_menu", "primary"))
+        mk.add(_btn(f"LOG Premium Aktif — {durum}", "noop", icon="premium"))
+        mk.add(_btn(f"API: {api_n}", "noop", icon="settings"))
+        mk.add(_btn("Domain Log Çek", "log_search", "primary", icon="log"))
+        mk.add(_btn("API Değiştir", "log_api_menu", "primary", icon="settings"))
     else:
-        mk.add(_btn(f"Hak: {durum}", "noop"))
-        mk.add(_btn(f"🔌 API: {api_n}", "noop"))
-        mk.add(_btn("🔍 Domain Log Çek", "log_search", "primary"))
-        mk.add(_btn("⚙️ API Değiştir", "log_api_menu", "primary"))
-        mk.add(_btn(f"LOG Premium ({LOG_PRICE}⭐)", "buy_log", "success"))
-        mk.add(_btn("🎁 Davet et — Kazan", "ref_panel_log", "success"))
-    mk.add(_btn("◀️ Geri", "goto_tools", "danger"))
+        mk.add(_btn(f"Hak: {durum}", "noop", icon="stats"))
+        mk.add(_btn(f"API: {api_n}", "noop", icon="settings"))
+        mk.add(_btn("Domain Log Çek", "log_search", "primary", icon="log"))
+        mk.add(_btn("API Değiştir", "log_api_menu", "primary", icon="settings"))
+        mk.add(_btn(f"LOG Premium ({LOG_PRICE}⭐)", "buy_log", "success", icon="premium"))
+        mk.add(_btn("Davet et — Kazan", "ref_panel_log", "success", icon="gift"))
+    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def _log_solve_cookie(session, html_text):
@@ -6899,7 +6962,7 @@ def turkey_kb(user_id):
     mk.add(_btn("💎 Bakiye / Paket Satın Al", "turkey_packages", "success"))
     mk.add(
         _btn("Araçlar", "goto_tools", "primary"),
-        _btn("🏠 Ana Menü", "goto_home", "success"),
+        _btn("Ana Menü", "goto_home", "success", icon="home"),
     )
     return mk
 
@@ -6908,7 +6971,7 @@ def ls_kb(user_id):
     mk = InlineKeyboardMarkup(row_width=2)
     if not is_premium_osint(user_id):
         mk.add(_btn("🌍 OSINT Premium Satın Al (200⭐)", "buy_osint", "primary"))
-        mk.add(_btn(s(user_id, "back_btn"), "goto_tools", "danger")); return mk
+        mk.add(_btn(s(user_id, "back_btn"), "goto_tools", "danger", icon="back")); return mk
     cat_order = ["username","name","contact","ip","domain","url","identity","other"]
     groups = {c: [] for c in cat_order}
     for key, info in LEAKSIGHTS_API.items():
@@ -6925,10 +6988,10 @@ def ls_kb(user_id):
 
 def premium_kb(user_id):
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn("Premium Satın Al (400⭐)", "buy_premium", "success"))
-    mk.add(_btn("OSINT Premium (200⭐)", "buy_osint", "primary"))
-    mk.add(_btn(f"LOG Premium ({LOG_PRICE}⭐)", "buy_log", "danger"))
-    mk.add(_btn("🏠 Ana Menü", "goto_home", "success"))
+    mk.add(_btn("Premium Satın Al (400⭐)", "buy_premium", "success", icon="premium"))
+    mk.add(_btn("OSINT Premium (200⭐)", "buy_osint", "primary", icon="search"))
+    mk.add(_btn(f"LOG Premium ({LOG_PRICE}⭐)", "buy_log", "danger", icon="log"))
+    mk.add(_btn("Ana Menü", "goto_home", "success", icon="home"))
     return mk
 
 def tgid_kb(user_id):
@@ -6942,9 +7005,9 @@ def tgid_kb(user_id):
     else:
         durum = f"Free: {free_left}/{TGID_FREE_LIMIT}  |  Bakiye: {balance}"
     mk.add(_btn(f"{durum}", "noop"))
-    mk.add(_btn("🔍 Sorgu Yap", "tgid_search", "primary"))
+    mk.add(_btn("Sorgu Yap", "tgid_search", "primary", icon="id"))
     mk.add(_btn("Paket Satın Al", "tgid_packages", "success"))
-    mk.add(_btn("◀️ Geri", "goto_tools", "danger"))
+    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def tgid_packages_kb():
@@ -6952,7 +7015,7 @@ def tgid_packages_kb():
     mk.add(_btn(f"{TGID_PACKAGE_25} Sorgu — {TGID_PRICE_25} ⭐", "tgid_buy_25", "primary"))
     mk.add(_btn(f"{TGID_PACKAGE_50} Sorgu — {TGID_PRICE_50} ⭐", "tgid_buy_50", "success"))
     mk.add(_btn(f"{TGID_PACKAGE_100} Sorgu — {TGID_PRICE_100} ⭐", "tgid_buy_100", "danger"))
-    mk.add(_btn("◀️ Geri", "tool_tgid", "danger"))
+    mk.add(_btn("Geri", "tool_tgid", "danger", icon="back"))
     return mk
 
 def aiimg_kb(user_id):
@@ -6968,10 +7031,10 @@ def aiimg_kb(user_id):
     else:
         durum = f"Free: {free_left}  |  Bakiye: {balance}"
     mk.add(_btn(f"{durum}", "noop"))
-    mk.add(_btn("🎨 Normal Generate", "aiimg_normal", "primary"))
+    mk.add(_btn("Normal Generate", "aiimg_normal", "primary", icon="image"))
     mk.add(_btn("🔥 +18 NSFW Generate", "aiimg_nsfw", "danger"))
     mk.add(_btn("Hak Satın Al", "aiimg_packages", "success"))
-    mk.add(_btn("◀️ Geri", "goto_tools", "danger"))
+    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def aiimg_packages_kb():
@@ -6981,7 +7044,7 @@ def aiimg_packages_kb():
     mk.add(_btn(f"30 Hak — {AIIMG_PRICE_30} ⭐", "aiimg_buy_30", "primary"))
     mk.add(_btn(f"50 Hak — {AIIMG_PRICE_50} ⭐", "aiimg_buy_50", "primary"))
     mk.add(_btn(f"100 Hak — {AIIMG_PRICE_100} ⭐", "aiimg_buy_100", "danger"))
-    mk.add(_btn("◀️ Geri", "tool_aiimg", "danger"))
+    mk.add(_btn("Geri", "tool_aiimg", "danger", icon="back"))
     return mk
 
 def _aiimg_miaitool(prompt):
@@ -7474,7 +7537,7 @@ def packages_kb(service="sx"):
         mk.add(_btn("AI Image Hak Al", "aiimg_packages", "success"))
     else:
         mk.add(_btn(f"SearchX 1 Gün — {SEARCHX_PRICE_DAY}⭐", "buy_sx_day", "primary"))
-    mk.add(_btn("🏠 Ana Menü", "goto_home", "success"))
+    mk.add(_btn("Ana Menü", "goto_home", "success", icon="home"))
     return mk
 
 def quota_denied_text(service="sx", extra=""):
@@ -8739,8 +8802,8 @@ def _sms_step2_mail(msg, phone, bot_instance):
     if mail == "-": mail = ""
     if mail and ("@" not in mail or "." not in mail): mail = ""
     mk = InlineKeyboardMarkup(row_width=2)
-    mk.add(InlineKeyboardButton("⚡ Normal Mod", callback_data=f"sms_normal_{phone}_{mail}"),
-           InlineKeyboardButton("🚀 Turbo Mod", callback_data=f"sms_turbo_{phone}_{mail}"))
+    mk.add(_btn("⚡ Normal Mod", f"sms_normal_{phone}_{mail}", "primary"),
+           _btn("🚀 Turbo Mod", f"sms_turbo_{phone}_{mail}", "success"))
     bot_instance.reply_to(msg, f"📱 Hedef: <code>{phone}</code>\n📧 Mail: <code>{mail or 'Rastgele'}</code>\n⚙️ <b>Mod seçin:</b>", reply_markup=mk)
 
 def _sms_normal_settings(msg, phone, mail, bot_instance):
@@ -10169,7 +10232,7 @@ def register_handlers(bot_instance):
                 mk = InlineKeyboardMarkup(row_width=1)
                 if not (uid == ADMIN_ID or is_premium_lmnx(uid)):
                     mk.add(_btn("💎 Premium Paketleri", "buy_lmnx"))
-                mk.add(_btn("◀️ SearchX 😈", "menu_lmnx", "danger"))
+                mk.add(_btn("Geri", "menu_lmnx", "danger", icon="back"))
                 try:
                     bot_instance.edit_message_text(
                         lmnx_premium_text(), call.message.chat.id, call.message.message_id,
@@ -10199,7 +10262,7 @@ def register_handlers(bot_instance):
                     mk = InlineKeyboardMarkup(row_width=1)
                     mk.add(_btn("💎 Premium Paketleri", "buy_lmnx"))
                     mk.add(_btn("📋 İçerik neler?", "lmnx_info"))
-                    mk.add(_btn("◀️ Geri", "menu_lmnx"))
+                    mk.add(_btn("Geri", "menu_lmnx", icon="back"))
                     bot_instance.send_message(
                         call.message.chat.id,
                         f"🔒 <b>{LMNX_CATS[cat][0]}</b> premium gerektirir.\n\n" + lmnx_premium_text(),
@@ -10532,7 +10595,7 @@ def register_handlers(bot_instance):
                     mk.add(_btn("💣 SMS Bomber", "tool_smsbomb"))
                     if not is_premium_sms(uid) or (db_get(uid, "premium_sms_until") or "") not in ("lifetime", "omur", "∞"):
                         mk.add(_btn(f"⭐ SMS Sınırsız — {SMS_PRICE}⭐", "buy_sms"))
-                mk.add(_btn("◀️ Araçlar", "goto_tools"))
+                mk.add(_btn("Araçlar", "goto_tools", icon="tools"))
                 try:
                     bot_instance.edit_message_text(
                         txt, call.message.chat.id, call.message.message_id,
@@ -11168,7 +11231,7 @@ def register_handlers(bot_instance):
                     mk = InlineKeyboardMarkup(row_width=1)
                     mk.add(_btn("🎁 Davet et — 1 gün kazan", "ref_panel_sms"))
                     mk.add(_btn(f"⭐ Sınırsız — {SMS_PRICE}⭐", "buy_sms"))
-                    mk.add(_btn("◀️ Araçlar", "goto_tools"))
+                    mk.add(_btn("Araçlar", "goto_tools", icon="tools"))
                     bot_instance.send_message(
                         call.message.chat.id,
                         "💣 <b>SMS Bomber</b>\n"
@@ -11241,7 +11304,7 @@ def register_handlers(bot_instance):
                 if not is_premium_camera(uid):
                     mk = InlineKeyboardMarkup(row_width=1)
                     mk.add(_btn(f"⭐ Üyelik Satın Al — {CAMERA_PRICE}⭐", "buy_camera", "success"))
-                    mk.add(_btn("◀️ Araçlar", "goto_tools"))
+                    mk.add(_btn("Araçlar", "goto_tools", icon="tools"))
                     bot_instance.send_message(
                         call.message.chat.id,
                         "📷 <b>Kamera Sızma</b>\n"
@@ -12716,7 +12779,7 @@ def combo_packages_kb():
     mk.add(_btn(f"💎 {COMBO_PACKAGE_25} Sorgu — {COMBO_PRICE_25} ⭐", "combo_buy_25", "success"))
     mk.add(_btn(f"💎 {COMBO_PACKAGE_50} Sorgu — {COMBO_PRICE_50} ⭐", "combo_buy_50", "primary"))
     mk.add(_btn(f"💎 {COMBO_PACKAGE_100} Sorgu — {COMBO_PRICE_100} ⭐", "combo_buy_100", "danger"))
-    mk.add(_btn("◀️ Ana Menü", "goto_home", "danger"))
+    mk.add(_btn("Geri", "goto_home", "danger", icon="back"))
     return mk
 
 def combo_no_balance_text(user_id):
@@ -12991,7 +13054,7 @@ def _ai_send_chat_chunks(bot_instance, chat_id, text, reply_markup=None):
 def _hackergpt_kb():
     mk = InlineKeyboardMarkup(row_width=2)
     mk.add(_btn("💬 Devam et", "hackergpt_continue"), _btn("🛑 Bitir", "hackergpt_end"))
-    mk.add(_btn("◀️ Araclar", "goto_tools"))
+    mk.add(_btn("Araçlar", "goto_tools", icon="tools"))
     return mk
 
 
