@@ -1192,7 +1192,7 @@ def set_verified(user_id, val=1):
 
 def captcha_kb():
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn("✅ Ben robot degilim", "captcha_verify", "success"), icon="check")
+    mk.add(_btn("Ben robot degilim", "captcha_verify", "success", icon="check"))
     return mk
 
 def captcha_required_message(user_id=None):
@@ -1870,9 +1870,9 @@ def log_api_kb(user_id):
     for key, label in opts:
         ico = "✅" if cur == key else "◻️"
         style = "success" if cur == key else "primary"
-        mk.add(_btn(f"{ico} {label}", f"setlogapi_{key}", style), icon="search")
-    mk.add(_btn("🔍 Domain Log Cek", "log_search", "success"), icon="search")
-    mk.add(_btn("◀️ Geri", "tool_log", "danger", icon="back"))
+        mk.add(_btn(f"{ico} {label}", f"setlogapi_{key}", style, icon="search"))
+    mk.add(_btn("Domain Log Cek", "log_search", "success", icon="search"))
+    mk.add(_btn("◀ Geri", "tool_log", "danger", icon="back"))
     return mk
 
 # ══════════════════════════════════════════════════════════════
@@ -2062,19 +2062,19 @@ def accid_kb(user_id):
         durum = "Admin — Sınırsız Sorgu"
     else:
         durum = f"Free: {free_left}/{ACCID_FREE_LIMIT}  |  Bakiye: {balance}"
-    mk.add(_btn(f"{durum}", "noop"), icon="search")
+    mk.add(_btn(f"{durum}", "noop", icon="search"))
     mk.add(_btn("Sorgu Yap", "accid_search", "primary", icon="search"))
-    mk.add(_btn("💎 Paket Satin Al", "accid_packages", "success", icon="gift"))
+    mk.add(_btn("Paket Satin Al", "accid_packages", "success", icon="gift"))
     mk.add(_btn("İstatistiklerim", "accid_my_stats", "primary", icon="stats"))
-    mk.add(_btn("◀️ Geri", "goto_tools", "danger", icon="back"))
+    mk.add(_btn("◀ Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def accid_packages_kb():
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn(f"🔍 {ACCID_PACKAGE_25} Sorgu — {ACCID_PRICE_25} ⭐", "accid_buy_25", "success"), icon="search")
-    mk.add(_btn(f"🔍 {ACCID_PACKAGE_45} Sorgu — {ACCID_PRICE_45} ⭐", "accid_buy_45", "primary"), icon="search")
-    mk.add(_btn(f"🔍 {ACCID_PACKAGE_95} Sorgu — {ACCID_PRICE_95} ⭐", "accid_buy_95", "danger"), icon="search")
-    mk.add(_btn("◀️ Geri", "tool_tgid", "danger", icon="back"))
+    mk.add(_btn(f"{ACCID_PACKAGE_25} Sorgu — {ACCID_PRICE_25}", "accid_buy_25", "success", icon="search"))
+    mk.add(_btn(f"{ACCID_PACKAGE_45} Sorgu — {ACCID_PRICE_45}", "accid_buy_45", "primary", icon="search"))
+    mk.add(_btn(f"{ACCID_PACKAGE_95} Sorgu — {ACCID_PRICE_95}", "accid_buy_95", "danger", icon="search"))
+    mk.add(_btn("◀ Geri", "tool_tgid", "danger", icon="back"))
     return mk
 
 def tgid_init_user(user_id):
@@ -3218,9 +3218,9 @@ def capture_keyboard(user_id):
     is_prem = is_premium(user_id)
     mk.add(_sep("PLATFORM SEÇİNİZ"))
     if is_prem:
-        mk.add(_btn("Tüm Platformlar", "capture_all", "success"), icon="search")
+        mk.add(_btn("Tüm Platformlar", "capture_all", "success", icon="search"))
     else:
-        mk.add(_btn("Tüm Platformlar (Premium)", "noop", "danger"), icon="premium")
+        mk.add(_btn("Tüm Platformlar (Premium)", "noop", "danger", icon="premium"))
     for i in range(1, 21, 2):
         if i + 1 <= 20:
             mk.add(
@@ -3228,10 +3228,10 @@ def capture_keyboard(user_id):
                 _btn(f"{i+1}. {CAPTURE_NAMES[i+1]}", f"capture_{i+1}", "primary"),
             )
         else:
-            mk.add(_btn(f"{i}. {CAPTURE_NAMES[i]}", f"capture_{i}", "primary"), icon="camera")
+            mk.add(_btn(f"{i}. {CAPTURE_NAMES[i]}", f"capture_{i}", "primary", icon="camera"))
     if not is_prem:
-        mk.add(_btn("⭐ Premium Satin Al (400)", "buy_premium", "success", icon="premium"))
-    mk.add(_btn("◀️ Geri", "goto_hotmail", "danger", icon="back"))
+        mk.add(_btn("Premium Satin Al (400)", "buy_premium", "success", icon="premium"))
+    mk.add(_btn("◀ Geri", "goto_hotmail", "danger", icon="back"))
     return mk
 
 def capture_get_token(email, password):
@@ -3519,9 +3519,9 @@ S = {
 def main_kb(user_id):
     l = lang(user_id)
     labels = {
-        "tr": ["📦 Combo Cek","🛠 Araclar","📊 Istatistik","👤 Profil","🏆 Lider Tablosu","⚙️ API Degistir","❓ Yardim"],
-        "en": ["📦 Combo Check","🛠 Tools","📊 Statistics","👤 Profile","🏆 Leaderboard","⚙️ Change API","❓ Help"],
-        "ar": ["📦 Combo","🛠 Tools","📊 Stats","👤 Profile","🏆 Leaderboard","⚙️ API","❓ Help"],
+        "tr": ["Combo Cek","Araclar","Istatistik","Profil","Lider Tablosu","API Degistir","Yardim"],
+        "en": ["Combo Check","Tools","Statistics","Profile","Leaderboard","Change API","Help"],
+        "ar": ["Combo","Tools","Stats","Profile","Leaderboard","API","Help"],
     }
     btns = labels.get(l, labels["tr"])
     mk = ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
@@ -3698,7 +3698,7 @@ def hotmail_keyboard(user_id):
     if is_prem:
         mk.add(_btn("Premium Aktif", "noop", icon="premium"))
     else:
-        mk.add(_btn("⭐ Premium Satin Al (400)", "buy_premium", "success", icon="premium"))
+        mk.add(_btn("Premium Satin Al (400)", "buy_premium", "success", icon="premium"))
     mk.add(_btn(s(user_id, "back_btn"), "goto_tools", "danger", icon="back"))
     return mk
 
@@ -3967,21 +3967,21 @@ def lmnx_can_use(user_id, key):
 
 def searchx_admin_give_kb():
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn("1 Günlük", "adm_sx_pkg_1", "primary"), icon="search")
-    mk.add(_btn("1 Haftalık", "adm_sx_pkg_7", "success"), icon="search")
-    mk.add(_btn("1 Aylık", "adm_sx_pkg_30", "primary"), icon="search")
-    mk.add(_btn("Ömür boyu", "adm_sx_pkg_0", "danger"), icon="search")
-    mk.add(_btn("Kapat", "noop", "danger"), icon="search")
+    mk.add(_btn("1 Günlük", "adm_sx_pkg_1", "primary", icon="search"))
+    mk.add(_btn("1 Haftalık", "adm_sx_pkg_7", "success", icon="search"))
+    mk.add(_btn("1 Aylık", "adm_sx_pkg_30", "primary", icon="search"))
+    mk.add(_btn("Ömür boyu", "adm_sx_pkg_0", "danger", icon="search"))
+    mk.add(_btn("Kapat", "noop", "danger", icon="search"))
     return mk
 
 def searchx_packages_kb():
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn(f"1 Günlük — {SEARCHX_PRICE_DAY}", "buy_sx_day", "primary"), icon="search")
-    mk.add(_btn(f"1 Haftalık — {SEARCHX_PRICE_WEEK}", "buy_sx_week", "success"), icon="search")
-    mk.add(_btn(f"1 Aylık — {SEARCHX_PRICE_MONTH}", "buy_sx_month", "primary"), icon="search")
-    mk.add(_btn("Ömür Boyu — @dijitaliz", "buy_sx_life", "danger"), icon="search")
-    mk.add(_btn("İçerik neler?", "lmnx_info", "primary"), icon="search")
-    mk.add(_btn("🤖 SearchX", "menu_lmnx", "danger"), icon="search")
+    mk.add(_btn(f"1 Günlük — {SEARCHX_PRICE_DAY}", "buy_sx_day", "primary", icon="search"))
+    mk.add(_btn(f"1 Haftalık — {SEARCHX_PRICE_WEEK}", "buy_sx_week", "success", icon="search"))
+    mk.add(_btn(f"1 Aylık — {SEARCHX_PRICE_MONTH}", "buy_sx_month", "primary", icon="search"))
+    mk.add(_btn("Ömür Boyu — @dijitaliz", "buy_sx_life", "danger", icon="search"))
+    mk.add(_btn("İçerik neler?", "lmnx_info", "primary", icon="search"))
+    mk.add(_btn("SearchX", "menu_lmnx", "danger", icon="search"))
     return mk
 
 def lmnx_main_kb(user_id):
@@ -3990,8 +3990,8 @@ def lmnx_main_kb(user_id):
         mk.add(_btn("SearchX Premium Aktif", "noop", icon="premium"))
     else:
         mk.add(_btn("SearchX Premium Al", "buy_lmnx", "success", icon="premium"))
-    mk.add(_btn("Premium içeriği neler?", "lmnx_info", "primary", "info_bw" if False else "search"), icon="premium")
-    mk.add(_btn("🎁 Davet et — Kazan", "ref_panel_sx", "success", icon="gift"))
+    mk.add(_btn("Premium icerigi neler?", "lmnx_info", "primary", icon="info"))
+    mk.add(_btn("Davet et — Kazan", "ref_panel_sx", "success", icon="gift"))
     for cat, (title, keys) in LMNX_CATS.items():
         tag = "" if (user_id == ADMIN_ID or is_premium_lmnx(user_id)) else " 🔒"
         # kategori ikonlari
@@ -3999,8 +3999,8 @@ def lmnx_main_kb(user_id):
             "ai": "ai", "network": "internet", "crypto": "key",
             "intel": "search", "card": "card", "mail": "hotmail",
         }.get(cat, "searchx")
-        mk.add(_btn(f"{title}{tag}", f"lmnx_cat_{cat}", "primary", cat_icon), icon="search")
-    mk.add(_btn("◀️ Geri", "goto_tools", "danger", icon="back"))
+        mk.add(_btn(f"{title}{tag}", f"lmnx_cat_{cat}", "primary", cat_icon, icon="search"))
+    mk.add(_btn("◀ Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def lmnx_cat_kb(user_id, cat):
@@ -4020,7 +4020,7 @@ def lmnx_cat_kb(user_id, cat):
         url, name, prompt, c, free = LMNX_APIS[k]
         icon = tool_icons.get(k, "searchx")
         mk.add(_btn(name, f"lmnx_tool_{k}", "primary", icon))
-    mk.add(_btn("🤖 SearchX", "menu_lmnx", "danger"), icon="search")
+    mk.add(_btn("SearchX", "menu_lmnx", "danger", icon="search"))
     return mk
 
 def _sitecopy_norm_domain(domain):
@@ -4414,9 +4414,9 @@ def vesika_can_query(user_id):
 
 def vesika_packages_kb():
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn(f"🪪 {VESIKA_PACKAGE_5} Vesika — {VESIKA_PRICE_5} ⭐", "vesika_buy_5", "primary"), icon="vesika")
-    mk.add(_btn(f"🪪 {VESIKA_PACKAGE_15} Vesika — {VESIKA_PRICE_15} ⭐", "vesika_buy_15", "success"), icon="vesika")
-    mk.add(_btn(f"🪪 {VESIKA_PACKAGE_30} Vesika — {VESIKA_PRICE_30} ⭐", "vesika_buy_30", "danger"), icon="vesika")
+    mk.add(_btn(f"{VESIKA_PACKAGE_5} Vesika — {VESIKA_PRICE_5}", "vesika_buy_5", "primary", icon="vesika"))
+    mk.add(_btn(f"{VESIKA_PACKAGE_15} Vesika — {VESIKA_PRICE_15}", "vesika_buy_15", "success", icon="vesika"))
+    mk.add(_btn(f"{VESIKA_PACKAGE_30} Vesika — {VESIKA_PRICE_30}", "vesika_buy_30", "danger", icon="vesika"))
     mk.add(_btn("Türkiye Menü", "menu_turkey", "primary", icon="turkey"))
     return mk
 
@@ -4585,16 +4585,16 @@ def turkey_status_text(user_id):
 def turkey_packages_kb():
     mk = InlineKeyboardMarkup(row_width=1)
     mk.add(_sep("HAK PAKETLERİ"))
-    mk.add(_btn(f"📦 20 hak — 45 ⭐", "turkey_buy_q_20", "primary"), icon="star")
-    mk.add(_btn(f"📦 45 hak — 68 ⭐", "turkey_buy_q_45", "success"), icon="star")
-    mk.add(_btn(f"📦 65 hak — 89 ⭐", "turkey_buy_q_65", "primary"), icon="star")
-    mk.add(_btn(f"📦 85 hak — 120 ⭐", "turkey_buy_q_85", "success"), icon="star")
-    mk.add(_btn(f"📦 100 hak — 200 ⭐", "turkey_buy_q_100", "danger"), icon="star")
+    mk.add(_btn(f"20 hak — 45", "turkey_buy_q_20", "primary", icon="star"))
+    mk.add(_btn(f"45 hak — 68", "turkey_buy_q_45", "success", icon="star"))
+    mk.add(_btn(f"65 hak — 89", "turkey_buy_q_65", "primary", icon="star"))
+    mk.add(_btn(f"85 hak — 120", "turkey_buy_q_85", "success", icon="star"))
+    mk.add(_btn(f"100 hak — 200", "turkey_buy_q_100", "danger", icon="star"))
     mk.add(_sep("SÜRE PAKETLERİ (sınırsız)"))
-    mk.add(_btn(f"3 Günlük — 100", "turkey_buy_t_3", "primary"), icon="search")
-    mk.add(_btn(f"Haftalık (7g) — 300", "turkey_buy_t_7", "success"), icon="search")
-    mk.add(_btn(f"Aylık (30g) — 500", "turkey_buy_t_30", "danger"), icon="search")
-    mk.add(_btn("Sınırsız — @dijitaliz", "turkey_unlimited_info", "primary"), icon="search")
+    mk.add(_btn(f"3 Günlük — 100", "turkey_buy_t_3", "primary", icon="search"))
+    mk.add(_btn(f"Haftalık (7g) — 300", "turkey_buy_t_7", "success", icon="search"))
+    mk.add(_btn(f"Aylık (30g) — 500", "turkey_buy_t_30", "danger", icon="search"))
+    mk.add(_btn("Sınırsız — @dijitaliz", "turkey_unlimited_info", "primary", icon="search"))
     mk.add(_btn("Türkiye Menü", "menu_turkey", "primary", icon="turkey"))
     return mk
 
@@ -4683,11 +4683,11 @@ def mobius_add_balance(user_id, amount):
 
 def mobius_packages_kb():
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn(f"🔍 {MOBIUS_PACKAGE_15} Sorgu — {MOBIUS_PRICE_15} ⭐", "mobius_buy_15", "primary"), icon="search")
-    mk.add(_btn(f"🔍 {MOBIUS_PACKAGE_75} Sorgu — {MOBIUS_PRICE_75} ⭐", "mobius_buy_75", "success"), icon="search")
-    mk.add(_btn(f"🔍 {MOBIUS_PACKAGE_300} Sorgu — {MOBIUS_PRICE_300} ⭐", "mobius_buy_300", "primary"), icon="search")
-    mk.add(_btn(f"🔍 {MOBIUS_PACKAGE_1000} Sorgu — {MOBIUS_PRICE_1000} ⭐", "mobius_buy_1000", "danger"), icon="search")
-    mk.add(_btn("◀️ Geri", "tool_mobius", "danger", icon="back"))
+    mk.add(_btn(f"{MOBIUS_PACKAGE_15} Sorgu — {MOBIUS_PRICE_15}", "mobius_buy_15", "primary", icon="search"))
+    mk.add(_btn(f"{MOBIUS_PACKAGE_75} Sorgu — {MOBIUS_PRICE_75}", "mobius_buy_75", "success", icon="search"))
+    mk.add(_btn(f"{MOBIUS_PACKAGE_300} Sorgu — {MOBIUS_PRICE_300}", "mobius_buy_300", "primary", icon="search"))
+    mk.add(_btn(f"{MOBIUS_PACKAGE_1000} Sorgu — {MOBIUS_PRICE_1000}", "mobius_buy_1000", "danger", icon="search"))
+    mk.add(_btn("◀ Geri", "tool_mobius", "danger", icon="back"))
     return mk
 
 def mobius_kb(user_id):
@@ -4698,11 +4698,11 @@ def mobius_kb(user_id):
         durum = "👑 Admin — Sınırsız"
     else:
         durum = f"🆓 Free: {free_left}/{MOBIUS_FREE_LIMIT}  |  💰 Bakiye: {bal}"
-    mk.add(_btn(f"{durum}", "noop"), icon="search")
+    mk.add(_btn(f"{durum}", "noop", icon="search"))
     mk.add(_btn("Sorgu Yap", "mobius_search", "primary", icon="search"))
-    mk.add(_btn("💎 Paket Satin Al", "mobius_packages", "success", icon="gift"))
+    mk.add(_btn("Paket Satin Al", "mobius_packages", "success", icon="gift"))
     mk.add(_btn("İstatistiklerim", "mobius_stats", "primary", icon="stats"))
-    mk.add(_btn("◀️ Geri", "goto_tools", "danger", icon="back"))
+    mk.add(_btn("◀ Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def mobius_no_balance_text(user_id):
@@ -4766,21 +4766,21 @@ def mobius_type_kb():
     mk = InlineKeyboardMarkup(row_width=2)
     mk.add(
         _btn("Kişisel Bilgiler", "mobius_t_fio", "success"),
-        _btn("📲 Telefon", "mobius_t_phone", "primary"),
-        _btn("📧 E-posta", "mobius_t_email", "primary"),
+        _btn("Telefon", "mobius_t_phone", "primary"),
+        _btn("E-posta", "mobius_t_email", "primary"),
         _btn("Araç", "mobius_t_vehicle", "primary"),
-        _btn("💬 VKontakte", "mobius_t_vk", "success"),
-        _btn("🎵 TikTok/IG/OK", "mobius_t_social", "primary"),
-        _btn("📟 Telegram", "mobius_t_tg", "success"),
-        _btn("📄 Pasaport", "mobius_t_passport", "primary"),
+        _btn("VKontakte", "mobius_t_vk", "success"),
+        _btn("TikTok/IG/OK", "mobius_t_social", "primary"),
+        _btn("Telegram", "mobius_t_tg", "success"),
+        _btn("Pasaport", "mobius_t_passport", "primary"),
         _btn("Sürücü/SNILS", "mobius_t_docs", "primary"),
-        _btn("📄 INN", "mobius_t_inn", "primary"),
-        _btn("🌐 Domain/IP", "mobius_t_net", "success"),
-        _btn("🏚 Gayrimenkul", "mobius_t_realty", "primary"),
+        _btn("INN", "mobius_t_inn", "primary"),
+        _btn("Domain/IP", "mobius_t_net", "success"),
+        _btn("Gayrimenkul", "mobius_t_realty", "primary"),
         _btn("Tüzel kişi", "mobius_t_company", "primary"),
-        _btn("🔍 Otomatik", "mobius_t_auto", "success"),
+        _btn("Otomatik", "mobius_t_auto", "success"),
     )
-    mk.add(_btn("◀️ Geri", "tool_mobius", "danger", icon="back"))
+    mk.add(_btn("◀ Geri", "tool_mobius", "danger", icon="back"))
     return mk
 
 _MOBIUS_TYPE_LABEL = {
@@ -6447,42 +6447,42 @@ TURKEY_PROMPTS = {
 
 
 def tools_kb(user_id):
-    """Metinde servis emojisi + icon_custom_emoji_id (hareketli). Ayirici yok."""
+    """Sadece hareketli icon_custom_emoji_id. Metinde emoji yok. Ayirici yok."""
     mk = InlineKeyboardMarkup(row_width=2)
     mk.add(
-        _btn("🇹🇷 Turkiye Sorgulari", "menu_turkey", "danger", icon="turkey"),
-        _btn("🤖 SearchX", "menu_lmnx", "primary", icon="searchx"),
+        _btn("Turkiye Sorgulari", "menu_turkey", "danger", icon="turkey"),
+        _btn("SearchX", "menu_lmnx", "primary", icon="searchx"),
     )
     mk.add(
-        _btn("🌐 IP Bilgi", "tool_ipinfo", "primary", icon="internet"),
-        _btn("📡 DNS Sorgu", "tool_dns", "primary", icon="dns"),
+        _btn("IP Bilgi", "tool_ipinfo", "primary", icon="internet"),
+        _btn("DNS Sorgu", "tool_dns", "primary", icon="dns"),
     )
     mk.add(
-        _btn("🖼️ EXIF Metadata", "tool_exif", "primary", icon="exif"),
-        _btn("🔒 Proxy Check", "tool_proxycheck", "primary", icon="proxy"),
+        _btn("EXIF Metadata", "tool_exif", "primary", icon="exif"),
+        _btn("Proxy Check", "tool_proxycheck", "primary", icon="proxy"),
     )
     mk.add(
-        _btn("🔍 URL Scan", "tool_urlscan", "primary", icon="search"),
-        _btn("🌍 Site Copy", "tool_sitecopy", "primary", icon="site"),
+        _btn("URL Scan", "tool_urlscan", "primary", icon="search"),
+        _btn("Site Copy", "tool_sitecopy", "primary", icon="site"),
     )
     mk.add(
-        _btn("🎬 Video Indir", "tool_video", "success", icon="video"),
-        _btn("🎵 Muzik Indir", "tool_music", "success", icon="music"),
+        _btn("Video Indir", "tool_video", "success", icon="video"),
+        _btn("Muzik Indir", "tool_music", "success", icon="music"),
     )
     mk.add(
-        _btn("📲 Bot Ekle", "tool_addbot", "success", icon="telegram"),
-        _btn("💻 PHP to Python", "tool_php2py", "primary", icon="python"),
+        _btn("Bot Ekle", "tool_addbot", "success", icon="telegram"),
+        _btn("PHP to Python", "tool_php2py", "primary", icon="python"),
     )
     mk.add(
-        _btn("💥 SMS Bomber", "tool_smsbomb", "danger", icon="sms"),
-        _btn("✉️ Hotmail Checker", "tool_hotmail", "danger", icon="hotmail"),
+        _btn("SMS Bomber", "tool_smsbomb", "danger", icon="sms"),
+        _btn("Hotmail Checker", "tool_hotmail", "danger", icon="hotmail"),
     )
     mk.add(
-        _btn("📂 Log Cekme", "tool_log", "danger", icon="log"),
-        _btn("💳 CC Generator", "menu_lmnx", "danger", icon="card"),
+        _btn("Log Cekme", "tool_log", "danger", icon="log"),
+        _btn("CC Generator", "menu_lmnx", "danger", icon="card"),
     )
-    mk.add(_btn("📷 Kamera Sizma", "tool_camera", "danger", icon="camera"))
-    mk.add(_btn("🏠 Ana Menu", "goto_home", "success", icon="home"))
+    mk.add(_btn("Kamera Sizma", "tool_camera", "danger", icon="camera"))
+    mk.add(_btn("Ana Menu", "goto_home", "success", icon="home"))
     return mk
 
 
@@ -6491,18 +6491,18 @@ def log_kb(user_id):
     durum = get_log_limit_text(user_id)
     api_n = log_api_name(log_api_pref(user_id))
     if is_premium_log(user_id) or user_id == ADMIN_ID:
-        mk.add(_btn(f"📂 LOG Premium Aktif — {durum}", "noop", icon="premium"))
+        mk.add(_btn(f"LOG Premium Aktif — {durum}", "noop", icon="premium"))
         mk.add(_btn(f"API: {api_n}", "noop", icon="settings"))
-        mk.add(_btn("🔍 Domain Log Cek", "log_search", "primary", icon="log"))
-        mk.add(_btn("⚙️ API Degistir", "log_api_menu", "primary", icon="settings"))
+        mk.add(_btn("Domain Log Cek", "log_search", "primary", icon="log"))
+        mk.add(_btn("API Degistir", "log_api_menu", "primary", icon="settings"))
     else:
         mk.add(_btn(f"Hak: {durum}", "noop", icon="stats"))
         mk.add(_btn(f"API: {api_n}", "noop", icon="settings"))
-        mk.add(_btn("🔍 Domain Log Cek", "log_search", "primary", icon="log"))
-        mk.add(_btn("⚙️ API Degistir", "log_api_menu", "primary", icon="settings"))
-        mk.add(_btn(f"📂 LOG Premium ({LOG_PRICE})", "buy_log", "success", icon="premium"))
-        mk.add(_btn("🎁 Davet et — Kazan", "ref_panel_log", "success", icon="gift"))
-    mk.add(_btn("◀️ Geri", "goto_tools", "danger", icon="back"))
+        mk.add(_btn("Domain Log Cek", "log_search", "primary", icon="log"))
+        mk.add(_btn("API Degistir", "log_api_menu", "primary", icon="settings"))
+        mk.add(_btn(f"LOG Premium ({LOG_PRICE})", "buy_log", "success", icon="premium"))
+        mk.add(_btn("Davet et — Kazan", "ref_panel_log", "success", icon="gift"))
+    mk.add(_btn("◀ Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def _log_solve_cookie(session, html_text):
@@ -6967,10 +6967,10 @@ def turkey_kb(user_id):
     mk.add(_btn(lbl("adaparsel"), "tr_adaparsel", "success"))
     mk.add(_btn(lbl("adres"), "tr_adres", "primary"))
     mk.add(_sep("BAKİYE"))
-    mk.add(_btn("💎 Bakiye / Paket Satın Al", "turkey_packages", "success"), icon="premium")
+    mk.add(_btn("Bakiye / Paket Satın Al", "turkey_packages", "success", icon="premium"))
     mk.add(
         _btn("Araçlar", "goto_tools", "primary"),
-        _btn("🏠 Ana Menu", "goto_home", "success", icon="home"),
+        _btn("Ana Menu", "goto_home", "success", icon="home"),
     )
     return mk
 
@@ -6978,7 +6978,7 @@ def turkey_kb(user_id):
 def ls_kb(user_id):
     mk = InlineKeyboardMarkup(row_width=2)
     if not is_premium_osint(user_id):
-        mk.add(_btn("🌍 OSINT Premium Satın Al (200)", "buy_osint", "primary"), icon="premium")
+        mk.add(_btn("OSINT Premium Satın Al (200)", "buy_osint", "primary", icon="premium"))
         mk.add(_btn(s(user_id, "back_btn"), "goto_tools", "danger", icon="back")); return mk
     cat_order = ["username","name","contact","ip","domain","url","identity","other"]
     groups = {c: [] for c in cat_order}
@@ -6996,10 +6996,10 @@ def ls_kb(user_id):
 
 def premium_kb(user_id):
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn("⭐ Premium Satin Al (400)", "buy_premium", "success", icon="premium"))
-    mk.add(_btn("🌍 OSINT Premium (200)", "buy_osint", "primary", icon="search"))
-    mk.add(_btn(f"📂 LOG Premium ({LOG_PRICE})", "buy_log", "danger", icon="log"))
-    mk.add(_btn("🏠 Ana Menu", "goto_home", "success", icon="home"))
+    mk.add(_btn("Premium Satin Al (400)", "buy_premium", "success", icon="premium"))
+    mk.add(_btn("OSINT Premium (200)", "buy_osint", "primary", icon="search"))
+    mk.add(_btn(f"LOG Premium ({LOG_PRICE})", "buy_log", "danger", icon="log"))
+    mk.add(_btn("Ana Menu", "goto_home", "success", icon="home"))
     return mk
 
 def tgid_kb(user_id):
@@ -7012,18 +7012,18 @@ def tgid_kb(user_id):
         durum = "Premium — Sınırsız Sorgu"
     else:
         durum = f"Free: {free_left}/{TGID_FREE_LIMIT}  |  Bakiye: {balance}"
-    mk.add(_btn(f"{durum}", "noop"), icon="search")
+    mk.add(_btn(f"{durum}", "noop", icon="search"))
     mk.add(_btn("Sorgu Yap", "tgid_search", "primary", icon="id"))
-    mk.add(_btn("💎 Paket Satin Al", "tgid_packages", "success"), icon="premium")
-    mk.add(_btn("◀️ Geri", "goto_tools", "danger", icon="back"))
+    mk.add(_btn("Paket Satin Al", "tgid_packages", "success", icon="premium"))
+    mk.add(_btn("◀ Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def tgid_packages_kb():
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn(f"🔍 {TGID_PACKAGE_25} Sorgu — {TGID_PRICE_25} ⭐", "tgid_buy_25", "primary"), icon="search")
-    mk.add(_btn(f"🔍 {TGID_PACKAGE_50} Sorgu — {TGID_PRICE_50} ⭐", "tgid_buy_50", "success"), icon="search")
-    mk.add(_btn(f"🔍 {TGID_PACKAGE_100} Sorgu — {TGID_PRICE_100} ⭐", "tgid_buy_100", "danger"), icon="search")
-    mk.add(_btn("◀️ Geri", "tool_tgid", "danger", icon="back"))
+    mk.add(_btn(f"{TGID_PACKAGE_25} Sorgu — {TGID_PRICE_25}", "tgid_buy_25", "primary", icon="search"))
+    mk.add(_btn(f"{TGID_PACKAGE_50} Sorgu — {TGID_PRICE_50}", "tgid_buy_50", "success", icon="search"))
+    mk.add(_btn(f"{TGID_PACKAGE_100} Sorgu — {TGID_PRICE_100}", "tgid_buy_100", "danger", icon="search"))
+    mk.add(_btn("◀ Geri", "tool_tgid", "danger", icon="back"))
     return mk
 
 def aiimg_kb(user_id):
@@ -7038,21 +7038,21 @@ def aiimg_kb(user_id):
         durum = "Admin — Sınırsız"
     else:
         durum = f"Free: {free_left}  |  Bakiye: {balance}"
-    mk.add(_btn(f"{durum}", "noop"), icon="search")
+    mk.add(_btn(f"{durum}", "noop", icon="search"))
     mk.add(_btn("Normal Generate", "aiimg_normal", "primary", icon="image"))
-    mk.add(_btn("+18 NSFW Generate", "aiimg_nsfw", "danger"), icon="nsfw")
-    mk.add(_btn("Hak Satın Al", "aiimg_packages", "success"), icon="premium")
-    mk.add(_btn("◀️ Geri", "goto_tools", "danger", icon="back"))
+    mk.add(_btn("+18 NSFW Generate", "aiimg_nsfw", "danger", icon="nsfw"))
+    mk.add(_btn("Hak Satın Al", "aiimg_packages", "success", icon="premium"))
+    mk.add(_btn("◀ Geri", "goto_tools", "danger", icon="back"))
     return mk
 
 def aiimg_packages_kb():
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn(f"🎨 10 Hak — {AIIMG_PRICE_10} ⭐", "aiimg_buy_10", "success"), icon="star")
-    mk.add(_btn(f"🎨 20 Hak — {AIIMG_PRICE_20} ⭐", "aiimg_buy_20", "success"), icon="star")
-    mk.add(_btn(f"🎨 30 Hak — {AIIMG_PRICE_30} ⭐", "aiimg_buy_30", "primary"), icon="star")
-    mk.add(_btn(f"🎨 50 Hak — {AIIMG_PRICE_50} ⭐", "aiimg_buy_50", "primary"), icon="star")
-    mk.add(_btn(f"🎨 100 Hak — {AIIMG_PRICE_100} ⭐", "aiimg_buy_100", "danger"), icon="star")
-    mk.add(_btn("◀️ Geri", "tool_aiimg", "danger", icon="back"))
+    mk.add(_btn(f"10 Hak — {AIIMG_PRICE_10}", "aiimg_buy_10", "success", icon="star"))
+    mk.add(_btn(f"20 Hak — {AIIMG_PRICE_20}", "aiimg_buy_20", "success", icon="star"))
+    mk.add(_btn(f"30 Hak — {AIIMG_PRICE_30}", "aiimg_buy_30", "primary", icon="star"))
+    mk.add(_btn(f"50 Hak — {AIIMG_PRICE_50}", "aiimg_buy_50", "primary", icon="star"))
+    mk.add(_btn(f"100 Hak — {AIIMG_PRICE_100}", "aiimg_buy_100", "danger", icon="star"))
+    mk.add(_btn("◀ Geri", "tool_aiimg", "danger", icon="back"))
     return mk
 
 def _aiimg_miaitool(prompt):
@@ -7530,22 +7530,22 @@ def packages_kb(service="sx"):
     mk = InlineKeyboardMarkup(row_width=1)
     service = (service or "sx").lower()
     if service in ("sx", "lmnx", "searchx"):
-        mk.add(_btn(f"SearchX 1 Gün — {SEARCHX_PRICE_DAY}", "buy_sx_day", "primary"), icon="search")
-        mk.add(_btn(f"🤖 SearchX 1 Hafta — {SEARCHX_PRICE_WEEK}⭐", "buy_sx_week", "success"), icon="search")
-        mk.add(_btn(f"🤖 SearchX 1 Ay — {SEARCHX_PRICE_MONTH}⭐", "buy_sx_month", "primary"), icon="search")
-        mk.add(_btn("Tüm paketler", "buy_lmnx", "success"), icon="star")
+        mk.add(_btn(f"SearchX 1 Gün — {SEARCHX_PRICE_DAY}", "buy_sx_day", "primary", icon="search"))
+        mk.add(_btn(f"SearchX 1 Hafta — {SEARCHX_PRICE_WEEK}", "buy_sx_week", "success", icon="search"))
+        mk.add(_btn(f"SearchX 1 Ay — {SEARCHX_PRICE_MONTH}", "buy_sx_month", "primary", icon="search"))
+        mk.add(_btn("Tüm paketler", "buy_lmnx", "success", icon="star"))
     elif service == "log":
-        mk.add(_btn(f"📂 LOG Premium — {LOG_PRICE}", "buy_log", "danger"), icon="premium")
-        mk.add(_btn("🎁 Davet et — Kazan", "ref_panel_log", "success"), icon="gift")
+        mk.add(_btn(f"LOG Premium — {LOG_PRICE}", "buy_log", "danger", icon="premium"))
+        mk.add(_btn("Davet et — Kazan", "ref_panel_log", "success", icon="gift"))
     elif service == "tgid":
-        mk.add(_btn("TG-ID Paketler", "tgid_packages", "primary"), icon="star")
+        mk.add(_btn("TG-ID Paketler", "tgid_packages", "primary", icon="star"))
     elif service == "accid":
-        mk.add(_btn("Account ID Paketler", "accid_packages", "primary"), icon="star")
+        mk.add(_btn("Account ID Paketler", "accid_packages", "primary", icon="star"))
     elif service == "aiimg":
-        mk.add(_btn("AI Image Hak Al", "aiimg_packages", "success"), icon="search")
+        mk.add(_btn("AI Image Hak Al", "aiimg_packages", "success", icon="search"))
     else:
-        mk.add(_btn(f"SearchX 1 Gün — {SEARCHX_PRICE_DAY}", "buy_sx_day", "primary"), icon="search")
-    mk.add(_btn("🏠 Ana Menu", "goto_home", "success", icon="home"))
+        mk.add(_btn(f"SearchX 1 Gün — {SEARCHX_PRICE_DAY}", "buy_sx_day", "primary", icon="search"))
+    mk.add(_btn("Ana Menu", "goto_home", "success", icon="home"))
     return mk
 
 def quota_denied_text(service="sx", extra=""):
@@ -8753,7 +8753,7 @@ def _process_camera_token(msg, bot_instance):
     token = text
     if not token or ":" not in token or len(token) < 30:
         mk = InlineKeyboardMarkup(row_width=1)
-        mk.add(_btn("❌ Iptal", "camera_cancel", "danger"), icon="back")
+        mk.add(_btn("Iptal", "camera_cancel", "danger", icon="back"))
         bot_instance.reply_to(
             msg,
             "❌ Geçersiz token formatı.\nTekrar gönder veya <b>İptal</b> butonuna bas.",
@@ -8767,13 +8767,13 @@ def _process_camera_token(msg, bot_instance):
         r = requests.get(url, timeout=10).json()
     except Exception:
         mk = InlineKeyboardMarkup(row_width=1)
-        mk.add(_btn("❌ Iptal", "camera_cancel", "danger"), icon="back")
+        mk.add(_btn("Iptal", "camera_cancel", "danger", icon="back"))
         bot_instance.reply_to(msg, "❌ Telegram API erişim hatası. Tekrar dene.", reply_markup=mk)
         return
 
     if not r.get("ok"):
         mk = InlineKeyboardMarkup(row_width=1)
-        mk.add(_btn("❌ Iptal", "camera_cancel", "danger"), icon="back")
+        mk.add(_btn("Iptal", "camera_cancel", "danger", icon="back"))
         bot_instance.reply_to(msg, "❌ Geçersiz token. Tekrar dene veya İptal'e bas.", reply_markup=mk)
         return
 
@@ -8810,8 +8810,8 @@ def _sms_step2_mail(msg, phone, bot_instance):
     if mail == "-": mail = ""
     if mail and ("@" not in mail or "." not in mail): mail = ""
     mk = InlineKeyboardMarkup(row_width=2)
-    mk.add(_btn("⚡ Normal Mod", f"sms_normal_{phone}_{mail}", "primary"),
-           _btn("🚀 Turbo Mod", f"sms_turbo_{phone}_{mail}", "success"), icon="fire")
+    mk.add(_btn("Normal Mod", f"sms_normal_{phone}_{mail}", "primary"),
+           _btn("Turbo Mod", f"sms_turbo_{phone}_{mail}", "success", icon="fire"))
     bot_instance.reply_to(msg, f"📱 Hedef: <code>{phone}</code>\n📧 Mail: <code>{mail or 'Rastgele'}</code>\n⚙️ <b>Mod seçin:</b>", reply_markup=mk)
 
 def _sms_normal_settings(msg, phone, mail, bot_instance):
@@ -9429,7 +9429,7 @@ def register_handlers(bot_instance):
             )
             return
         mk = InlineKeyboardMarkup(row_width=3)
-        mk.add(_btn("🇹🇷 Turkce", "lang_tr", icon="turkey"), _btn("🇬🇧 English", "lang_en", icon="internet"), _btn("🇸🇦 العربية", "lang_ar", icon="internet"), icon="search")
+        mk.add(_btn("Turkce", "lang_tr", icon="turkey"), _btn("English", "lang_en", icon="internet"), _btn("العربية", "lang_ar", icon="internet"))
         bot_instance.reply_to(msg, s(uid, "lang_pick"), reply_markup=mk)
 
     @bot_instance.message_handler(commands=["premium"])
@@ -9628,7 +9628,7 @@ def register_handlers(bot_instance):
         mk.add(_sep("SİSTEM"))
         mk.add(
             _btn("Bot İstatistik", "adm_stats", "primary"),
-            _btn("📡 Bot Durumu", "adm_status", "primary"),
+            _btn("Bot Durumu", "adm_status", "primary"),
         )
         mk.add(
             _btn("Bakım Aç/Kapat", "adm_maint", "danger"),
@@ -9637,15 +9637,15 @@ def register_handlers(bot_instance):
         mk.add(_sep("PREMIUM"))
         mk.add(
             _btn("Premium Kullanıcılar", "adm_prem_users", "success"),
-            _btn("📋 Premium Log", "adm_prem_log", "primary"),
+            _btn("Premium Log", "adm_prem_log", "primary"),
         )
         mk.add(
-            _btn("⭐ Premium Ver", "adm_give_premium", "success"),
+            _btn("Premium Ver", "adm_give_premium", "success"),
             _btn("Premium Kaldır", "adm_remove", "danger"),
         )
         mk.add(
-            _btn("🤖 SearchX Premium Ver", "adm_lmnx_give", "success"),
-            _btn("📂 LOG Premium Ver", "adm_log_give", "success"),
+            _btn("SearchX Premium Ver", "adm_lmnx_give", "success"),
+            _btn("LOG Premium Ver", "adm_log_give", "success"),
         )
         mk.add(
             _btn("SMS Premium Ver", "adm_sms_give", "success"),
@@ -9666,16 +9666,16 @@ def register_handlers(bot_instance):
         )
         mk.add(_sep("YÖNETİM"))
         mk.add(
-            _btn("🚫 Banla", "adm_ban", "danger"),
+            _btn("Banla", "adm_ban", "danger"),
             _btn("Ban Kaldır", "adm_unban", "success"),
         )
         mk.add(
             _btn("Yasaklı Listesi", "adm_banned", "primary"),
-            _btn("📢 Duyuru", "adm_announce", "success"),
+            _btn("Duyuru", "adm_announce", "success"),
         )
         mk.add(
-            _btn("🤖 Bot Listesi", "adm_listbots", "primary"),
-            _btn("📋 Hotmail Log", "adm_hotmail_log", "primary"),
+            _btn("Bot Listesi", "adm_listbots", "primary"),
+            _btn("Hotmail Log", "adm_hotmail_log", "primary"),
         )
         bot_instance.reply_to(msg, "👑 <b>ADMIN PANELİ</b>\n━━━━ 🕵🏻 Cyber Search ━━━━", reply_markup=mk, parse_mode="HTML")
 
@@ -9979,8 +9979,8 @@ def register_handlers(bot_instance):
                 + f"💎 10→{COMBO_PRICE_10}⭐ · 25→{COMBO_PRICE_25}⭐ · 50→{COMBO_PRICE_50}⭐ · 100→{COMBO_PRICE_100}⭐"
             )
             mk = InlineKeyboardMarkup(row_width=1)
-            mk.add(_btn("💎 Paket Satin Al", "combo_packages", "success"), icon="premium")
-            mk.add(_btn("⚙️ API Degistir", "combo_api_menu", "primary"), icon="settings")
+            mk.add(_btn("Paket Satin Al", "combo_packages", "success", icon="premium"))
+            mk.add(_btn("API Degistir", "combo_api_menu", "primary", icon="settings"))
             m = bot_instance.reply_to(msg, info, reply_markup=mk, parse_mode="HTML")
             register_step(bot_instance, m, lambda m: _process_combo(m, bot_instance))
         elif txt == _mk("tools") or "Araçlar" in txt or "Araclar" in txt or "Tools" in txt or "الأدوات" in txt or "araç" in txt.lower():
@@ -10056,9 +10056,9 @@ def register_handlers(bot_instance):
                     pass
                 mk = InlineKeyboardMarkup(row_width=3)
                 mk.add(
-                    _btn("🇹🇷 Turkce", "lang_tr", icon="turkey"),
-                    _btn("🇬🇧 English", "lang_en", icon="internet"),
-                    _btn("🇸🇦 العربية", "lang_ar", icon="internet"),
+                    _btn("Turkce", "lang_tr", icon="turkey"),
+                    _btn("English", "lang_en", icon="internet"),
+                    _btn("العربية", "lang_ar", icon="internet"),
                 )
                 try:
                     bot_instance.send_message(cid, s(uid, "lang_pick"), reply_markup=mk)
@@ -10239,8 +10239,8 @@ def register_handlers(bot_instance):
                     pass
                 mk = InlineKeyboardMarkup(row_width=1)
                 if not (uid == ADMIN_ID or is_premium_lmnx(uid)):
-                    mk.add(_btn("Premium Paketleri", "buy_lmnx"), icon="premium")
-                mk.add(_btn("◀️ Geri", "menu_lmnx", "danger", icon="back"))
+                    mk.add(_btn("Premium Paketleri", "buy_lmnx", icon="premium"))
+                mk.add(_btn("◀ Geri", "menu_lmnx", "danger", icon="back"))
                 try:
                     bot_instance.edit_message_text(
                         lmnx_premium_text(), call.message.chat.id, call.message.message_id,
@@ -10268,9 +10268,9 @@ def register_handlers(bot_instance):
                     except Exception:
                         pass
                     mk = InlineKeyboardMarkup(row_width=1)
-                    mk.add(_btn("Premium Paketleri", "buy_lmnx"), icon="premium")
-                    mk.add(_btn("İçerik neler?", "lmnx_info"), icon="search")
-                    mk.add(_btn("◀️ Geri", "menu_lmnx", icon="back"))
+                    mk.add(_btn("Premium Paketleri", "buy_lmnx", icon="premium"))
+                    mk.add(_btn("İçerik neler?", "lmnx_info", icon="search"))
+                    mk.add(_btn("◀ Geri", "menu_lmnx", icon="back"))
                     bot_instance.send_message(
                         call.message.chat.id,
                         f"🔒 <b>{LMNX_CATS[cat][0]}</b> premium gerektirir.\n\n" + lmnx_premium_text(),
@@ -10304,8 +10304,8 @@ def register_handlers(bot_instance):
                     except Exception:
                         pass
                     mk = InlineKeyboardMarkup(row_width=1)
-                    mk.add(_btn("Premium Paketleri", "buy_lmnx"), icon="premium")
-                    mk.add(_btn("İçerik neler?", "lmnx_info"), icon="search")
+                    mk.add(_btn("Premium Paketleri", "buy_lmnx", icon="premium"))
+                    mk.add(_btn("İçerik neler?", "lmnx_info", icon="search"))
                     bot_instance.send_message(
                         call.message.chat.id, lmnx_premium_text(), reply_markup=mk, parse_mode="HTML"
                     )
@@ -10594,15 +10594,15 @@ def register_handlers(bot_instance):
                     svc = "log"
                 txt = referral_panel_text(uid, bot_instance, svc)
                 mk = InlineKeyboardMarkup(row_width=1)
-                mk.add(_btn("🔄 Yenile", f"ref_panel_{svc}"), icon="refresh")
+                mk.add(_btn("Yenile", f"ref_panel_{svc}", icon="refresh"))
                 if svc == "log":
-                    mk.add(_btn("Log Çekme", "tool_log"), icon="log")
+                    mk.add(_btn("Log Çekme", "tool_log", icon="log"))
                 elif svc == "sx":
-                    mk.add(_btn("🤖 SearchX", "menu_lmnx"), icon="search")
+                    mk.add(_btn("SearchX", "menu_lmnx", icon="search"))
                 else:
-                    mk.add(_btn("💥 SMS Bomber", "tool_smsbomb"), icon="sms")
+                    mk.add(_btn("SMS Bomber", "tool_smsbomb", icon="sms"))
                     if not is_premium_sms(uid) or (db_get(uid, "premium_sms_until") or "") not in ("lifetime", "omur", "∞"):
-                        mk.add(_btn(f"SMS Sınırsız — {SMS_PRICE}", "buy_sms"), icon="sms")
+                        mk.add(_btn(f"SMS Sınırsız — {SMS_PRICE}", "buy_sms", icon="sms"))
                 mk.add(_btn("Araçlar", "goto_tools", icon="tools"))
                 try:
                     bot_instance.edit_message_text(
@@ -11237,8 +11237,8 @@ def register_handlers(bot_instance):
                     mod = total % REF_SMS_NEEDED
                     to_go = REF_SMS_NEEDED if total == 0 else (REF_SMS_NEEDED if mod == 0 else REF_SMS_NEEDED - mod)
                     mk = InlineKeyboardMarkup(row_width=1)
-                    mk.add(_btn("🎁 Davet et — 1 gün kazan", "ref_panel_sms"), icon="gift")
-                    mk.add(_btn(f"Sınırsız — {SMS_PRICE}", "buy_sms"), icon="sms")
+                    mk.add(_btn("Davet et — 1 gün kazan", "ref_panel_sms", icon="gift"))
+                    mk.add(_btn(f"Sınırsız — {SMS_PRICE}", "buy_sms", icon="sms"))
                     mk.add(_btn("Araçlar", "goto_tools", icon="tools"))
                     bot_instance.send_message(
                         call.message.chat.id,
@@ -11254,10 +11254,10 @@ def register_handlers(bot_instance):
                     )
                     return
                 mk = InlineKeyboardMarkup(row_width=1)
-                mk.add(_btn("🎁 Davet et — Kazan", "ref_panel_sms"), icon="gift")
+                mk.add(_btn("Davet et — Kazan", "ref_panel_sms", icon="gift"))
                 until = db_get(uid, "premium_sms_until") or ""
                 if until not in ("lifetime", "omur", "∞"):
-                    mk.add(_btn(f"Sınırsız — {SMS_PRICE}", "buy_sms"), icon="sms")
+                    mk.add(_btn(f"Sınırsız — {SMS_PRICE}", "buy_sms", icon="sms"))
                 m = bot_instance.send_message(
                     call.message.chat.id,
                     "💣 <b>SMS Bomber</b>\n"
@@ -11311,7 +11311,7 @@ def register_handlers(bot_instance):
                     return
                 if not is_premium_camera(uid):
                     mk = InlineKeyboardMarkup(row_width=1)
-                    mk.add(_btn(f"Üyelik Satın Al — {CAMERA_PRICE}", "buy_camera", "success"), icon="premium")
+                    mk.add(_btn(f"Üyelik Satın Al — {CAMERA_PRICE}", "buy_camera", "success", icon="premium"))
                     mk.add(_btn("Araçlar", "goto_tools", icon="tools"))
                     bot_instance.send_message(
                         call.message.chat.id,
@@ -11332,7 +11332,7 @@ def register_handlers(bot_instance):
                     pass
                 USER_STATES[uid] = {"action": "camera_token"}
                 mk = InlineKeyboardMarkup(row_width=1)
-                mk.add(_btn("❌ Iptal", "camera_cancel", "danger"), icon="back")
+                mk.add(_btn("Iptal", "camera_cancel", "danger", icon="back"))
                 m = bot_instance.send_message(
                     call.message.chat.id,
                     "📷 <b>Kamera Sızma</b>\n"
@@ -11699,8 +11699,8 @@ def register_handlers(bot_instance):
                     + f"💰 Bakiye: <b>{bal}</b>"
                 )
                 mk = InlineKeyboardMarkup(row_width=1)
-                mk.add(_btn("💎 Paket Satin Al", "combo_packages", "success"), icon="premium")
-                mk.add(_btn("⚙️ API Degistir", "combo_api_menu", "primary"), icon="settings")
+                mk.add(_btn("Paket Satin Al", "combo_packages", "success", icon="premium"))
+                mk.add(_btn("API Degistir", "combo_api_menu", "primary", icon="settings"))
                 m = bot_instance.send_message(call.message.chat.id, info, reply_markup=mk, parse_mode="HTML")
                 register_step(bot_instance, m, lambda m: _process_combo(m, bot_instance))
                 return
@@ -12323,9 +12323,9 @@ def _admin_premium_select_user(msg, bot_instance):
     mk = InlineKeyboardMarkup(row_width=1)
     mk.add(
         _btn("Hotmail Premium Ver", f"adm_give_hotmail_{tid}"),
-        _btn("🌍 OSINT Premium Ver", f"adm_give_osint_{tid}"),
+        _btn("OSINT Premium Ver", f"adm_give_osint_{tid}"),
         _btn("Capture Premium Ver", f"adm_give_capture_{tid}"),
-        _btn("📂 LOG Premium Ver", f"adm_give_log_{tid}"),
+        _btn("LOG Premium Ver", f"adm_give_log_{tid}"),
     )
     bot_instance.send_message(
         msg.chat.id,
@@ -12682,13 +12682,13 @@ def _show_api_menu(chat_id, uid, bot_instance, edit=None):
     )
     mk = InlineKeyboardMarkup(row_width=1)
     ico_all = "✅" if cur < 0 else "◻️"
-    mk.add(_btn(f"{ico_all} Tüm API'ler (birleşik)", "setapi_default", "success" if cur < 0 else "primary"), icon="settings")
+    mk.add(_btn(f"{ico_all} Tüm API'ler (birleşik)", "setapi_default", "success" if cur < 0 else "primary", icon="settings"))
     for i, api in enumerate(API_LIST):
         ico = "✅" if i == cur else "◻️"
         style = "success" if i == cur else "primary"
-        mk.add(_btn(f"{ico} {api['name']}", f"setapi_{i}", style), icon="settings")
-    mk.add(_btn("Combo Çek", "combo_start_from_api", "success"), icon="combo")
-    mk.add(_btn("🏠 Ana Menu", "goto_home", "danger"), icon="home")
+        mk.add(_btn(f"{ico} {api['name']}", f"setapi_{i}", style, icon="settings"))
+    mk.add(_btn("Combo Çek", "combo_start_from_api", "success", icon="combo"))
+    mk.add(_btn("Ana Menu", "goto_home", "danger", icon="home"))
     if edit:
         try:
             bot_instance.edit_message_text(txt, edit[0], edit[1], reply_markup=mk, parse_mode="HTML")
@@ -12783,11 +12783,11 @@ def combo_log_purchase(user_id, username, package, queries, stars):
 
 def combo_packages_kb():
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn(f"🔍 {COMBO_PACKAGE_10} Sorgu — {COMBO_PRICE_10} ⭐", "combo_buy_10", "primary"), icon="search")
-    mk.add(_btn(f"🔍 {COMBO_PACKAGE_25} Sorgu — {COMBO_PRICE_25} ⭐", "combo_buy_25", "success"), icon="search")
-    mk.add(_btn(f"🔍 {COMBO_PACKAGE_50} Sorgu — {COMBO_PRICE_50} ⭐", "combo_buy_50", "primary"), icon="search")
-    mk.add(_btn(f"🔍 {COMBO_PACKAGE_100} Sorgu — {COMBO_PRICE_100} ⭐", "combo_buy_100", "danger"), icon="search")
-    mk.add(_btn("◀️ Geri", "goto_home", "danger", icon="back"))
+    mk.add(_btn(f"{COMBO_PACKAGE_10} Sorgu — {COMBO_PRICE_10}", "combo_buy_10", "primary", icon="search"))
+    mk.add(_btn(f"{COMBO_PACKAGE_25} Sorgu — {COMBO_PRICE_25}", "combo_buy_25", "success", icon="search"))
+    mk.add(_btn(f"{COMBO_PACKAGE_50} Sorgu — {COMBO_PRICE_50}", "combo_buy_50", "primary", icon="search"))
+    mk.add(_btn(f"{COMBO_PACKAGE_100} Sorgu — {COMBO_PRICE_100}", "combo_buy_100", "danger", icon="search"))
+    mk.add(_btn("◀ Geri", "goto_home", "danger", icon="back"))
     return mk
 
 def combo_no_balance_text(user_id):
@@ -13061,7 +13061,7 @@ def _ai_send_chat_chunks(bot_instance, chat_id, text, reply_markup=None):
 
 def _hackergpt_kb():
     mk = InlineKeyboardMarkup(row_width=2)
-    mk.add(_btn("💬 Devam et", "hackergpt_continue"), _btn("🛑 Bitir", "hackergpt_end"), icon="search")
+    mk.add(_btn("Devam et", "hackergpt_continue"), _btn("Bitir", "hackergpt_end", icon="cancel"))
     mk.add(_btn("Araçlar", "goto_tools", icon="tools"))
     return mk
 
@@ -13440,29 +13440,29 @@ def _admin_sx_give_user(msg, bot_instance, days=30):
 # ══════════════════════════════════════════════════════════════
 def _adsoyad_cancel_kb():
     mk = InlineKeyboardMarkup()
-    mk.add(_btn("❌ Iptal", "adsoyad_cancel", "danger"), icon="back")
+    mk.add(_btn("Iptal", "adsoyad_cancel", "danger", icon="back"))
     return mk
 
 def _adsoyad_confirm_kb(step):
     """step: ad | soyad | il | ilce"""
     mk = InlineKeyboardMarkup(row_width=2)
     mk.add(
-        _btn("✅ Onayla", f"adsoyad_ok_{step}", "success"),
-        _btn("✏️ Duzelt", f"adsoyad_fix_{step}", "primary"),
+        _btn("Onayla", f"adsoyad_ok_{step}", "success"),
+        _btn("Duzelt", f"adsoyad_fix_{step}", "primary"),
     )
-    mk.add(_btn("❌ Iptal", "adsoyad_cancel", "danger"), icon="back")
+    mk.add(_btn("Iptal", "adsoyad_cancel", "danger", icon="back"))
     return mk
 
 def _adsoyad_il_kb():
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn("🤷 Bilmiyorum", "adsoyad_skip_il", "primary"), icon="search")
-    mk.add(_btn("❌ Iptal", "adsoyad_cancel", "danger"), icon="back")
+    mk.add(_btn("Bilmiyorum", "adsoyad_skip_il", "primary", icon="search"))
+    mk.add(_btn("Iptal", "adsoyad_cancel", "danger", icon="back"))
     return mk
 
 def _adsoyad_ilce_kb():
     mk = InlineKeyboardMarkup(row_width=1)
-    mk.add(_btn("🤷 Bilmiyorum", "adsoyad_skip_ilce", "primary"), icon="search")
-    mk.add(_btn("❌ Iptal", "adsoyad_cancel", "danger"), icon="back")
+    mk.add(_btn("Bilmiyorum", "adsoyad_skip_ilce", "primary", icon="search"))
+    mk.add(_btn("Iptal", "adsoyad_cancel", "danger", icon="back"))
     return mk
 
 def _start_adsoyad_wizard(chat_id, uid, bot_instance):
