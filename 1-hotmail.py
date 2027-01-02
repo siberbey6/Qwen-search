@@ -221,6 +221,15 @@ CALLBOMBER_X_REAL_UA = "TW96aWxsYS81LjAgKExpbnV4OyBBbmRyb2lkIDE2LjAuMDsgMjQwOUJS
 
 # ── TikTok Info (free) ──
 TIKTOK_INFO_URL = "https://www.tikwm.com/api/user/info?unique_id="
+
+# ── Telegram Info (lmnx9 tg-india) ──
+TGINFO_API_URL = "https://lmnx9.new.tg/info/tg-india.php?user="
+TGINFO_PKG_10  = (10, 100)
+TGINFO_PKG_25  = (25, 250)
+TGINFO_PKG_45  = (45, 300)
+TGINFO_PKG_100 = (100, 500)
+TGINFO_PKG_500 = (500, 1000)
+
 TIKTOK_INFO_URL_ALT = "https://api.tikwm.com/api/user/info?unique_id="
 
 
@@ -941,6 +950,21 @@ def db_init():
         total_invites INTEGER DEFAULT 0,
         log_bonus INTEGER DEFAULT 0,
         sx_rewards INTEGER DEFAULT 0
+    )""")
+    c.execute("""CREATE TABLE IF NOT EXISTS tginfo_users (
+        user_id INTEGER PRIMARY KEY,
+        query_balance INTEGER DEFAULT 0,
+        total_queries INTEGER DEFAULT 0
+    )""")
+    c.execute("""CREATE TABLE IF NOT EXISTS tginfo_purchases (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER, username TEXT, package TEXT,
+        queries INTEGER, stars INTEGER, date TEXT
+    )""")
+    c.execute("""CREATE TABLE IF NOT EXISTS tginfo_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER, username TEXT, target TEXT,
+        status TEXT, detail TEXT, date TEXT
     )""")
     c.execute("""CREATE TABLE IF NOT EXISTS callbomber_users (
         user_id INTEGER PRIMARY KEY,
@@ -3665,6 +3689,8 @@ EMOJI_IDS = {
 
     "devil": "5170215917925171776",
     "code": "5193177581888755275",
+    "tiktok": "5373352958899561444",   # animated film/brand (TikTok style)
+    "ttsearch": "5874960879434338403", # magnifying glass fallback
 
 }
 
@@ -3833,77 +3859,80 @@ LMNX_BASE = "https://api.lmnx9.shop"
 
 # key: (url_template, title, prompt, category, free_ai)
 LMNX_APIS = {
-    # Network
-    "lmnx_sub":      ("https://api.lmnx9.shop/check-host/sub.php?host={v}", "Subdomain Scan", "Domain/host gir:", "net", False),
-    "lmnx_dns":      ("https://api.lmnx9.shop/check-host/dns.php?host={v}", "DNS Lookup", "Domain gir:", "net", False),
-    "lmnx_ping":     ("https://api.lmnx9.shop/check-host/ping.php?host={v}", "Ping", "Host/IP gir:", "net", False),
-    "lmnx_http":     ("https://api.lmnx9.shop/check-host/http.php?host={v}", "HTTP Check", "URL/host gir:", "net", False),
-    "lmnx_link":     ("https://api.lmnx9.shop/check-host/link.php?host={v}", "Link Check", "URL gir:", "net", False),
-    "lmnx_whois":    ("https://api.lmnx9.shop/tools/network.php?action=whois&domain={v}", "WHOIS", "Domain gir:", "net", False),
-    "lmnx_ssl":      ("https://api.lmnx9.shop/tools/network.php?action=ssl&domain={v}", "SSL Info", "Domain gir:", "net", False),
-    "lmnx_reverse":  ("https://api.lmnx9.shop/tools/network.php?action=reverse&ip={v}", "Reverse DNS", "IP gir:", "net", False),
-    "lmnx_port":     ("https://api.lmnx9.shop/tools/network.php?action=port&host={v}&port={v2}", "Port Scan", "Host ve port (ornek: 1.1.1.1 443):", "net", False),
-    # Crypto / Encode
-    "lmnx_b64e":     ("https://api.lmnx9.shop/tools/base64-enc.php?text={v}", "Base64 Encode", "Metin gir:", "crypto", False),
-    "lmnx_b64d":     ("https://api.lmnx9.shop/tools/base64-dec.php?text={v}", "Base64 Decode", "Base64 metin gir:", "crypto", False),
-    "lmnx_b85e":     ("https://api.lmnx9.shop/tools/base85-enc.php?text={v}", "Base85 Encode", "Metin gir:", "crypto", False),
-    "lmnx_b85d":     ("https://api.lmnx9.shop/tools/base85-dec.php?text={v}", "Base85 Decode", "Base85 metin gir:", "crypto", False),
-    "lmnx_hexe":     ("https://api.lmnx9.shop/tools/universal.php?action=hex_encode&text={v}", "Hex Encode", "Metin gir:", "crypto", False),
-    "lmnx_hexd":     ("https://api.lmnx9.shop/tools/universal.php?action=hex_decode&text={v}", "Hex Decode", "Hex gir:", "crypto", False),
-    "lmnx_urle":     ("https://api.lmnx9.shop/tools/universal.php?action=url_encode&text={v}", "URL Encode", "Metin gir:", "crypto", False),
-    "lmnx_urld":     ("https://api.lmnx9.shop/tools/universal.php?action=url_decode&text={v}", "URL Decode", "URL-encoded metin gir:", "crypto", False),
-    "lmnx_md5":      ("https://api.lmnx9.shop/tools/universal.php?action=md5&text={v}", "MD5 Hash", "Metin gir:", "crypto", False),
-    "lmnx_sha1":     ("https://api.lmnx9.shop/tools/universal.php?action=sha1&text={v}", "SHA1 Hash", "Metin gir:", "crypto", False),
-    "lmnx_sha256":   ("https://api.lmnx9.shop/tools/universal.php?action=sha256&text={v}", "SHA256 Hash", "Metin gir:", "crypto", False),
-    "lmnx_sha512":   ("https://api.lmnx9.shop/tools/universal.php?action=sha512&text={v}", "SHA512 Hash", "Metin gir:", "crypto", False),
-    "lmnx_crc32":    ("https://api.lmnx9.shop/tools/universal.php?action=crc32&text={v}", "CRC32", "Metin gir:", "crypto", False),
-    "lmnx_rot13":    ("https://api.lmnx9.shop/tools/universal.php?action=rot13&text={v}", "ROT13", "Metin gir:", "crypto", False),
-    "lmnx_rot47":    ("https://api.lmnx9.shop/tools/universal.php?action=rot47&text={v}", "ROT47", "Metin gir:", "crypto", False),
-    "lmnx_bine":     ("https://api.lmnx9.shop/tools/universal.php?action=binary_encode&text={v}", "Binary Encode", "Metin gir:", "crypto", False),
-    "lmnx_bind":     ("https://api.lmnx9.shop/tools/universal.php?action=binary_decode&text={v}", "Binary Decode", "Binary gir:", "crypto", False),
-    "lmnx_octe":     ("https://api.lmnx9.shop/tools/universal.php?action=octal_encode&text={v}", "Octal Encode", "Metin gir:", "crypto", False),
-    "lmnx_octd":     ("https://api.lmnx9.shop/tools/universal.php?action=octal_decode&text={v}", "Octal Decode", "Octal gir:", "crypto", False),
-    "lmnx_bcrypt":   ("https://api.lmnx9.shop/tools/bcrypt-hash-generate.php?text={v}", "Bcrypt Generate", "Metin gir:", "crypto", False),
-    "lmnx_bcryptv":  ("https://api.lmnx9.shop/tools/bcrypt-hash-verify.php?text={v}&hash={v2}", "Bcrypt Verify", "Metin ve hash (boslukla):", "crypto", False),
-    "lmnx_argon2":   ("https://api.lmnx9.shop/tools/universal.php?action=argon2&text={v}", "Argon2 Hash", "Metin gir:", "crypto", False),
-    "lmnx_argon2v":  ("https://api.lmnx9.shop/tools/universal.php?action=argon2_verify&text={v}&hash={v2}", "Argon2 Verify", "Metin ve hash (boslukla):", "crypto", False),
-    "lmnx_hmac":     ("https://api.lmnx9.shop/tools/universal.php?action=hmac&text={v}&key={v2}&algo=sha256", "HMAC SHA256", "Metin ve key (boslukla):", "crypto", False),
-    "lmnx_xor":      ("https://api.lmnx9.shop/tools/universal.php?action=xor&text={v}&key={v2}", "XOR Cipher", "Metin ve key (boslukla):", "crypto", False),
-    "lmnx_aescbc":   ("https://api.lmnx9.shop/tools/universal.php?action=aes_cbc_encrypt&text={v}&key={v2}", "AES-CBC Encrypt", "Metin ve key (boslukla):", "crypto", False),
-    "lmnx_aesgcm":   ("https://api.lmnx9.shop/tools/universal.php?action=aes_gcm_encrypt&text={v}&key={v2}", "AES-GCM Encrypt", "Metin ve key (boslukla):", "crypto", False),
-    "lmnx_hashid":   ("https://api.lmnx9.shop/tools/universal.php?action=hash_identify&hash={v}", "Hash Identify", "Hash gir:", "crypto", False),
-    # Info / Lookup
-    "lmnx_tgch":     ("https://api.lmnx9.shop/telegram/channel.php?username={v}", "TG Channel Info", "Kanal username (@siz):", "info", False),
-    "lmnx_tgotp":    ("https://api.lmnx9.shop/telegram/otp.php?number={v}", "TG OTP Check", "Telefon no gir:", "info", False),
-    "lmnx_twitter":  ("https://api.lmnx9.shop/info/twitter.php?url={v}", "Twitter Info", "Tweet/profil URL:", "info", False),
-    "lmnx_truecaller":("https://api.lmnx9.shop/info/truecaller.php?number={v}", "Truecaller", "Telefon (+90...):", "info", False),
-    "lmnx_tiktok":   ("https://api.lmnx9.shop/info/tiktok.php?limit=10&username={v}", "TikTok Info", "TikTok username:", "info", False),
-    "lmnx_bin":      ("https://api.lmnx9.shop/bin-lookup.php?bin={v}", "BIN Lookup", "BIN (6-8 hane):", "info", False),
-    "lmnx_ccgen":    ("https://wazelyapi.vercel.app/api/ccgen?bin={v}", "CC Generator", "BIN gir (orn: 450000):", "cards", False),
-    "lmnx_imei":     ("https://api.lmnx9.shop/imei/info.php?imei={v}", "IMEI Info", "IMEI gir:", "info", False),
-    "lmnx_ffinfo":   ("https://api.lmnx9.shop/ff/info.php?uid={v}", "FF Info", "Free Fire UID:", "info", False),
-    "lmnx_ffban":    ("https://api.lmnx9.shop/ff/ban.php?uid={v}", "FF Ban Check", "Free Fire UID:", "info", False),
-    "lmnx_darkweb":  ("https://api.lmnx9.shop/search/darkweb.php?search={v}", "Darkweb Search", "Arama terimi:", "info", False),
-    "lmnx_deep":     ("https://api.lmnx9.shop/search/deep.php?query={v}", "Deep Search", "Arama sorgusu:", "info", False),
-    # AI (Free) — sadece LMNX > AI menusu
-    "lmnx_hackergpt": ("https://dark-ai.lmnx9.workers.dev/?sukhi={v}", "Hacker GPT", "Mesajini yaz:", "ai", False),
-    "lmnx_3dlogo":    ("https://3d-logo.lmnx9.workers.dev/?prompt={v}", "3D Logo", "Logo prompt (EN):", "ai", False),
-    "lmnx_aivideo":   ("https://api.lmnx9.shop/ai/video.php?prompt={v}", "AI Video", "Video prompt:", "ai", False),
-    # Tempmail
-    "lmnx_mailc":    ("https://api.lmnx9.shop/tempmail/create.php", "TempMail Create", None, "mail", False),
-    "lmnx_mailk":    ("https://api.lmnx9.shop/tempmail/check.php?token={v}", "TempMail Check", "Token gir:", "mail", False),
+    # ── Network Lab ──
+    "lmnx_sub":      ("https://lmnx9.new.tg/check-host/sub.php?host={v}", "Subdomain Scan", "Domain/host gir:", "net", False),
+    "lmnx_dns":      ("https://lmnx9.new.tg/check-host/dns.php?host={v}", "DNS Lookup", "Domain gir:", "net", False),
+    "lmnx_ping":     ("https://lmnx9.new.tg/check-host/ping.php?host={v}", "Ping", "Host/IP gir:", "net", False),
+    "lmnx_http":     ("https://lmnx9.new.tg/check-host/http.php?host={v}", "HTTP Check", "URL/host gir:", "net", False),
+    "lmnx_link":     ("https://lmnx9.new.tg/check-host/link.php?host={v}", "Link Check", "URL gir:", "net", False),
+    "lmnx_whois":    ("https://lmnx9.new.tg/tools/network.php?action=whois&domain={v}", "WHOIS", "Domain gir:", "net", False),
+    "lmnx_ssl":      ("https://lmnx9.new.tg/tools/network.php?action=ssl&domain={v}", "SSL Info", "Domain gir:", "net", False),
+    "lmnx_reverse":  ("https://lmnx9.new.tg/tools/network.php?action=reverse&ip={v}", "Reverse DNS", "IP gir:", "net", False),
+    "lmnx_port":     ("https://lmnx9.new.tg/tools/network.php?action=port&host={v}&port={v2}", "Port Scan", "Host ve port (ornek: 1.1.1.1 443):", "net", False),
+    # ── Crypto Lab ──
+    "lmnx_b64e":     ("https://lmnx9.new.tg/tools/base64-enc.php?text={v}", "Base64 Encode", "Metin gir:", "crypto", False),
+    "lmnx_b64d":     ("https://lmnx9.new.tg/tools/base64-dec.php?text={v}", "Base64 Decode", "Base64 metin gir:", "crypto", False),
+    "lmnx_b85e":     ("https://lmnx9.new.tg/tools/base85-enc.php?text={v}", "Base85 Encode", "Metin gir:", "crypto", False),
+    "lmnx_b85d":     ("https://lmnx9.new.tg/tools/base85-dec.php?text={v}", "Base85 Decode", "Base85 metin gir:", "crypto", False),
+    "lmnx_hexe":     ("https://lmnx9.new.tg/tools/universal.php?action=hex_encode&text={v}", "Hex Encode", "Metin gir:", "crypto", False),
+    "lmnx_hexd":     ("https://lmnx9.new.tg/tools/universal.php?action=hex_decode&text={v}", "Hex Decode", "Hex gir:", "crypto", False),
+    "lmnx_urle":     ("https://lmnx9.new.tg/tools/universal.php?action=url_encode&text={v}", "URL Encode", "Metin gir:", "crypto", False),
+    "lmnx_urld":     ("https://lmnx9.new.tg/tools/universal.php?action=url_decode&text={v}", "URL Decode", "URL-encoded metin gir:", "crypto", False),
+    "lmnx_bine":     ("https://lmnx9.new.tg/tools/universal.php?action=binary_encode&text={v}", "Binary Encode", "Metin gir:", "crypto", False),
+    "lmnx_bind":     ("https://lmnx9.new.tg/tools/universal.php?action=binary_decode&text={v}", "Binary Decode", "Binary gir:", "crypto", False),
+    "lmnx_octe":     ("https://lmnx9.new.tg/tools/universal.php?action=octal_encode&text={v}", "Octal Encode", "Metin gir:", "crypto", False),
+    "lmnx_octd":     ("https://lmnx9.new.tg/tools/universal.php?action=octal_decode&text={v}", "Octal Decode", "Octal gir:", "crypto", False),
+    "lmnx_md5":      ("https://lmnx9.new.tg/tools/universal.php?action=md5&text={v}", "MD5 Hash", "Metin gir:", "crypto", False),
+    "lmnx_sha1":     ("https://lmnx9.new.tg/tools/universal.php?action=sha1&text={v}", "SHA1 Hash", "Metin gir:", "crypto", False),
+    "lmnx_sha256":   ("https://lmnx9.new.tg/tools/universal.php?action=sha256&text={v}", "SHA256 Hash", "Metin gir:", "crypto", False),
+    "lmnx_sha512":   ("https://lmnx9.new.tg/tools/universal.php?action=sha512&text={v}", "SHA512 Hash", "Metin gir:", "crypto", False),
+    "lmnx_crc32":    ("https://lmnx9.new.tg/tools/universal.php?action=crc32&text={v}", "CRC32", "Metin gir:", "crypto", False),
+    "lmnx_rot13":    ("https://lmnx9.new.tg/tools/universal.php?action=rot13&text={v}", "ROT13", "Metin gir:", "crypto", False),
+    "lmnx_rot47":    ("https://lmnx9.new.tg/tools/universal.php?action=rot47&text={v}", "ROT47", "Metin gir:", "crypto", False),
+    "lmnx_bcrypt":   ("https://lmnx9.new.tg/tools/bcrypt-hash-generate.php?text={v}", "Bcrypt Hash", "Metin gir:", "crypto", False),
+    "lmnx_bcryptv":  ("https://lmnx9.new.tg/tools/bcrypt-hash-verify.php?text={v}&hash={v2}", "Bcrypt Verify", "Metin ve hash (boslukla):", "crypto", False),
+    "lmnx_argon2":   ("https://lmnx9.new.tg/tools/universal.php?action=argon2&text={v}", "Argon2 Hash", "Metin gir:", "crypto", False),
+    "lmnx_argon2v":  ("https://lmnx9.new.tg/tools/universal.php?action=argon2_verify&text={v}&hash={v2}", "Argon2 Verify", "Metin ve hash (boslukla):", "crypto", False),
+    "lmnx_hmac":     ("https://lmnx9.new.tg/tools/universal.php?action=hmac&text={v}&key={v2}&algo=sha256", "HMAC SHA256", "Metin ve key (boslukla):", "crypto", False),
+    "lmnx_xor":      ("https://lmnx9.new.tg/tools/universal.php?action=xor&text={v}&key={v2}", "XOR Cipher", "Metin ve key (boslukla):", "crypto", False),
+    "lmnx_aescbc":   ("https://lmnx9.new.tg/tools/universal.php?action=aes_cbc_encrypt&text={v}&key={v2}", "AES-CBC Encrypt", "Metin ve key (boslukla):", "crypto", False),
+    "lmnx_aesgcm":   ("https://lmnx9.new.tg/tools/universal.php?action=aes_gcm_encrypt&text={v}&key={v2}", "AES-GCM Encrypt", "Metin ve key (boslukla):", "crypto", False),
+    "lmnx_hashid":   ("https://lmnx9.new.tg/tools/universal.php?action=hash_identify&hash={v}", "Hash Identify", "Hash gir:", "crypto", False),
+    # ── AI Studio ──
+    "lmnx_hackergpt": ("https://dark-ai.lmnx9.workers.dev?sukhi={v}", "Hacker GPT", "Mesajini yaz:", "ai", False),
+    "lmnx_claude":    ("https://lmnx9.new.tg/ai/claude.php?question={v}", "Claude AI", "Soru/prompt:", "ai", False),
+    "lmnx_copilot":   ("https://lmnx9.new.tg/ai?model=copilot&q={v}", "Copilot AI", "Soru/prompt:", "ai", False),
+    "lmnx_wormgpt":   ("https://lmnx9.new.tg/ai/wormgpt.php?prompt={v}", "WormGPT", "Prompt:", "ai", False),
+    "lmnx_deepseek":  ("https://lmnx9.new.tg/ai?model=deepseek&q={v}", "DeepSeek", "Soru/prompt:", "ai", False),
+    "lmnx_deepseek2": ("https://lmnx9.new.tg/ai/deepseek.php?prompt={v}", "DeepSeek Pro", "Prompt:", "ai", False),
+    "lmnx_llama":     ("https://lmnx9.new.tg/ai?model=llama&q={v}", "Llama AI", "Soru/prompt:", "ai", False),
+    "lmnx_qwen":      ("https://lmnx9.new.tg/ai/qwen.php?prompt={v}", "Qwen AI", "Prompt:", "ai", False),
+    "lmnx_gemini":    ("https://lmnx9.new.tg/ai/gemini.php?prompt={v}", "Gemini AI", "Prompt:", "ai", False),
+    "lmnx_grok":      ("https://lmnx9.new.tg/ai/?model=grok&q={v}", "Grok AI", "Soru/prompt:", "ai", False),
+    # ── Intel Lookup ──
+    "lmnx_imei":     ("https://lmnx9.new.tg/imei/info.php?imei={v}", "IMEI Info", "IMEI numarasi:", "info", False),
+    "lmnx_bin":      ("https://lmnx9.new.tg/bin-lookup.php?bin={v}", "BIN Lookup", "BIN (6-8 hane):", "info", False),
+    "lmnx_tgch":     ("https://lmnx9.new.tg/telegram/channel.php?username={v}", "TG Channel Info", "Kanal username:", "info", False),
+    "lmnx_tgotp":    ("https://lmnx9.new.tg/telegram/otp.php?number={v}", "TG OTP", "Telefon numarasi:", "info", False),
+    "lmnx_darkweb":  ("https://lmnx9.new.tg/search/darkweb.php?search={v}", "Darkweb Search", "Arama terimi:", "info", False),
+    "lmnx_deep":     ("https://lmnx9.new.tg/search/deep.php?query={v}", "Deep Search", "Arama sorgusu:", "info", False),
+    # ── Media Download ──
+    "lmnx_fbdl":     ("https://lmnx9.new.tg/download/facebook.php?url={v}", "Facebook Download", "Facebook video URL:", "media", False),
+    "lmnx_spdl":     ("https://lmnx9.new.tg/download/spotify.php?url={v}", "Spotify Download", "Spotify URL:", "media", False),
+    # ── Ghost Mail ──
+    "lmnx_mailc":    ("https://lmnx9.new.tg/tempmail/create.php", "TempMail Create", None, "mail", False),
 }
 
 LMNX_CATS = {
-    "ai":     ("🤖 AI Studio", ["lmnx_hackergpt", "lmnx_3dlogo", "lmnx_aivideo"]),
-    "net":    ("🌐 Network Lab", ["lmnx_sub","lmnx_dns","lmnx_ping","lmnx_http","lmnx_link","lmnx_whois","lmnx_ssl","lmnx_reverse","lmnx_port"]),
-    "crypto": ("🔐 Crypto Lab", ["lmnx_b64e","lmnx_b64d","lmnx_b85e","lmnx_b85d","lmnx_hexe","lmnx_hexd","lmnx_urle","lmnx_urld","lmnx_md5","lmnx_sha1","lmnx_sha256","lmnx_sha512","lmnx_crc32","lmnx_rot13","lmnx_rot47","lmnx_bine","lmnx_bind","lmnx_octe","lmnx_octd","lmnx_bcrypt","lmnx_bcryptv","lmnx_argon2","lmnx_argon2v","lmnx_hmac","lmnx_xor","lmnx_aescbc","lmnx_aesgcm","lmnx_hashid"]),
-    "info":   ("📱 Intel Lookup", ["lmnx_tgch","lmnx_tgotp","lmnx_twitter","lmnx_truecaller","lmnx_tiktok","lmnx_imei","lmnx_ffinfo","lmnx_ffban","lmnx_darkweb","lmnx_deep"]),
-    "cards":  ("💳 Card Tools", ["lmnx_ccgen", "lmnx_bin"]),
-    "mail":   ("📧 Ghost Mail", ["lmnx_mailc","lmnx_mailk"]),
+    "ai":     ("AI Studio", ["lmnx_hackergpt", "lmnx_claude", "lmnx_copilot", "lmnx_wormgpt", "lmnx_deepseek", "lmnx_deepseek2", "lmnx_llama", "lmnx_qwen", "lmnx_gemini", "lmnx_grok"]),
+    "net":    ("Network Lab", ["lmnx_sub", "lmnx_dns", "lmnx_ping", "lmnx_http", "lmnx_link", "lmnx_whois", "lmnx_ssl", "lmnx_reverse", "lmnx_port"]),
+    "crypto": ("Crypto Lab", ["lmnx_b64e", "lmnx_b64d", "lmnx_b85e", "lmnx_b85d", "lmnx_hexe", "lmnx_hexd", "lmnx_urle", "lmnx_urld", "lmnx_bine", "lmnx_bind", "lmnx_octe", "lmnx_octd", "lmnx_md5", "lmnx_sha1", "lmnx_sha256", "lmnx_sha512", "lmnx_crc32", "lmnx_rot13", "lmnx_rot47", "lmnx_bcrypt", "lmnx_bcryptv", "lmnx_argon2", "lmnx_argon2v", "lmnx_hmac", "lmnx_xor", "lmnx_aescbc", "lmnx_aesgcm", "lmnx_hashid"]),
+    "info":   ("Intel Lookup", ["lmnx_imei", "lmnx_bin", "lmnx_tgch", "lmnx_tgotp", "lmnx_darkweb", "lmnx_deep"]),
+    "media":  ("Media Download", ["lmnx_fbdl", "lmnx_spdl"]),
+    "mail":   ("Ghost Mail", ["lmnx_mailc"]),
 }
 
-# API reklam / branding gizleme
+
 _LMNX_HIDE_KEYS = {
     "developer", "dev", "author", "telegram", "tg", "website", "site",
     "channel", "credit", "credits", "owner", "by", "powered_by", "poweredby",
@@ -3916,6 +3945,8 @@ _LMNX_REPLACEMENTS = [
     ("@x_LMNx9", "@dijitaliz"),
     ("@x_lmnx9", "@dijitaliz"),
     ("lmnx9.shop", "dijitaliz"),
+    ("lmnx9.new.tg", "dijitaliz"),
+    ("DARK LMNx9", "dijitaliz"),
     ("api.lmnx9.shop", "dijitaliz"),
     ("LMNx9", "dijitaliz"),
     ("LMNX9", "dijitaliz"),
@@ -3986,7 +4017,7 @@ def _lmnx_format_text(name, queried, data):
     if queried:
         lines.append(f"  🎯 Aranan : {queried}")
     lines.append(f"  📅 Tarih  : {now}")
-    lines.append(f"  👨‍💻 Developer: dijitaliz")
+    lines.append(f"  👨‍💻 Developer: @dijitaliz")
     lines.append("=" * 44)
     lines.append("")
 
@@ -4071,6 +4102,7 @@ def lmnx_main_kb(user_id):
             "intel": "search",
             "card": "card",
             "mail": "hotmail",
+            "media": "download",
         }
         for cat, (title, keys) in LMNX_CATS.items():
             tag = "" if (user_id == ADMIN_ID or is_premium_lmnx(user_id)) else " 🔒"
@@ -4092,14 +4124,23 @@ def lmnx_cat_kb(user_id, cat):
     mk = InlineKeyboardMarkup(row_width=1)
     title, keys = LMNX_CATS.get(cat, ("", []))
     tool_icons = {
-        "lmnx_hackergpt": "ai", "lmnx_3dlogo": "image", "lmnx_aivideo": "video",
+        "lmnx_hackergpt": "ai", "lmnx_claude": "ai", "lmnx_copilot": "ai", "lmnx_wormgpt": "ai",
+        "lmnx_deepseek": "ai", "lmnx_deepseek2": "ai", "lmnx_llama": "ai", "lmnx_qwen": "ai",
+        "lmnx_gemini": "ai", "lmnx_grok": "ai",
         "lmnx_sub": "internet", "lmnx_dns": "dns", "lmnx_ping": "internet",
         "lmnx_http": "link", "lmnx_link": "link", "lmnx_whois": "search",
         "lmnx_ssl": "proxy", "lmnx_reverse": "refresh", "lmnx_port": "settings",
-        "lmnx_b64e": "key", "lmnx_b64d": "key", "lmnx_md5": "key", "lmnx_sha256": "key",
-        "lmnx_tgch": "telegram", "lmnx_truecaller": "phone", "lmnx_bin": "card",
-        "lmnx_ccgen": "card", "lmnx_imei": "phone", "lmnx_darkweb": "proxy",
-        "lmnx_mailc": "hotmail", "lmnx_mailk": "hotmail",
+        "lmnx_b64e": "key", "lmnx_b64d": "key", "lmnx_b85e": "key", "lmnx_b85d": "key",
+        "lmnx_hexe": "key", "lmnx_hexd": "key", "lmnx_urle": "key", "lmnx_urld": "key",
+        "lmnx_bine": "key", "lmnx_bind": "key", "lmnx_octe": "key", "lmnx_octd": "key",
+        "lmnx_md5": "key", "lmnx_sha1": "key", "lmnx_sha256": "key", "lmnx_sha512": "key",
+        "lmnx_crc32": "key", "lmnx_rot13": "key", "lmnx_rot47": "key",
+        "lmnx_bcrypt": "key", "lmnx_bcryptv": "key", "lmnx_argon2": "key", "lmnx_argon2v": "key",
+        "lmnx_hmac": "key", "lmnx_xor": "key", "lmnx_aescbc": "key", "lmnx_aesgcm": "key", "lmnx_hashid": "key",
+        "lmnx_imei": "phone", "lmnx_bin": "card", "lmnx_tgch": "telegram", "lmnx_tgotp": "sms",
+        "lmnx_darkweb": "proxy", "lmnx_deep": "search",
+        "lmnx_fbdl": "video", "lmnx_spdl": "music",
+        "lmnx_mailc": "hotmail",
     }
     for k in keys:
         try:
@@ -6765,6 +6806,156 @@ def ttinfo_kb():
     return mk
 
 
+
+# ══════════════════════════════════════════════════════════════
+#  Telegram Info (lmnx9 tg-india)
+# ══════════════════════════════════════════════════════════════
+
+def tginfo_init_user(user_id):
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        c = conn.cursor()
+        c.execute("INSERT OR IGNORE INTO tginfo_users (user_id) VALUES (?)", (user_id,))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"[TGINFO init] {e}")
+
+def tginfo_get(user_id, col, default=0):
+    try:
+        tginfo_init_user(user_id)
+        conn = sqlite3.connect(DB_PATH)
+        c = conn.cursor()
+        c.execute(f"SELECT {col} FROM tginfo_users WHERE user_id=?", (user_id,))
+        r = c.fetchone()
+        conn.close()
+        return r[0] if r and r[0] is not None else default
+    except Exception:
+        return default
+
+def tginfo_set(user_id, col, val):
+    try:
+        tginfo_init_user(user_id)
+        conn = sqlite3.connect(DB_PATH)
+        c = conn.cursor()
+        c.execute(f"UPDATE tginfo_users SET {col}=? WHERE user_id=?", (val, user_id))
+        conn.commit()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"[TGINFO set] {e}")
+        return False
+
+def tginfo_get_balance(user_id):
+    if user_id == ADMIN_ID:
+        return 999999
+    return int(tginfo_get(user_id, "query_balance", 0) or 0)
+
+def tginfo_add_balance(user_id, n):
+    tginfo_init_user(user_id)
+    bal = int(tginfo_get(user_id, "query_balance", 0) or 0) + int(n)
+    tginfo_set(user_id, "query_balance", bal)
+    return bal
+
+def tginfo_can_use(user_id):
+    if user_id == ADMIN_ID:
+        return True
+    return tginfo_get_balance(user_id) > 0
+
+def tginfo_use(user_id):
+    if user_id == ADMIN_ID:
+        total = int(tginfo_get(user_id, "total_queries", 0) or 0) + 1
+        tginfo_set(user_id, "total_queries", total)
+        return True
+    bal = tginfo_get_balance(user_id)
+    if bal <= 0:
+        return False
+    tginfo_set(user_id, "query_balance", bal - 1)
+    total = int(tginfo_get(user_id, "total_queries", 0) or 0) + 1
+    tginfo_set(user_id, "total_queries", total)
+    return True
+
+def tginfo_status_text(user_id):
+    if user_id == ADMIN_ID:
+        return "Admin — Sinirsiz"
+    return f"Bakiye: {tginfo_get_balance(user_id)} hak"
+
+def tginfo_lookup(target):
+    target = str(target or "").strip().lstrip("@")
+    if not target:
+        return False, "Username veya Telegram ID gerekli"
+    url = TGINFO_API_URL + quote(target, safe="")
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+    }
+    try:
+        r = requests.get(url, headers=headers, timeout=35, verify=False)
+        text = (r.text or "").strip()
+        if not text:
+            return False, f"Bos yanit (HTTP {r.status_code})"
+        try:
+            data = r.json()
+        except Exception:
+            return False, f"JSON degil (HTTP {r.status_code}): {text[:200]}"
+        if not isinstance(data, dict):
+            return False, str(data)[:300]
+        if data.get("success") is False:
+            err = data.get("error") or data.get("message") or data.get("msg") or "Basarisiz"
+            return False, str(err)
+        return True, data
+    except Exception as e:
+        return False, str(e)
+
+def format_tginfo(data):
+    if not isinstance(data, dict):
+        return f"<code>{html.escape(str(data)[:1500])}</code>"
+    skip = {"success", "developer", "telegram", "website", "credit", "public_link"}
+    lines = ["📡 <b>Telegram Info</b>", "━━━━━━━━━━━━━━━━━━━━━"]
+    payload = data.get("data") if isinstance(data.get("data"), dict) else data
+    if isinstance(payload, dict):
+        for k, v in payload.items():
+            if k in skip:
+                continue
+            if isinstance(v, (dict, list)):
+                lines.append(f"▪️ <b>{html.escape(str(k))}</b>:")
+                try:
+                    pretty = json.dumps(v, ensure_ascii=False, indent=2)
+                except Exception:
+                    pretty = str(v)
+                lines.append(f"<code>{html.escape(pretty[:1200])}</code>")
+            else:
+                lines.append(f"▪️ <b>{html.escape(str(k))}</b>: <code>{html.escape(str(v))}</code>")
+    else:
+        try:
+            pretty = json.dumps(data, ensure_ascii=False, indent=2)
+        except Exception:
+            pretty = str(data)
+        lines.append(f"<code>{html.escape(pretty[:2000])}</code>")
+    lines.append("\n👨‍💻 Developer: @dijitaliz")
+    lines.append("━━━━━━━━━━━━━━━━━━━━━")
+    return "\n".join(lines)
+
+def tginfo_kb(user_id):
+    mk = InlineKeyboardMarkup(row_width=1)
+    mk.add(_btn(f"Durum: {tginfo_status_text(user_id)}", "noop", icon="stats"))
+    if tginfo_can_use(user_id):
+        mk.add(_btn("Sorgula", "tginfo_query", "success", icon="search"))
+    mk.add(_btn("Paket Al", "tginfo_packages", "primary", icon="premium"))
+    mk.add(_btn("Geri", "goto_tools", "danger", icon="back"))
+    return mk
+
+def tginfo_packages_kb():
+    mk = InlineKeyboardMarkup(row_width=1)
+    mk.add(_btn(f"10 Hak — {TGINFO_PKG_10[1]}", "tginfo_buy_10", "success", icon="star"))
+    mk.add(_btn(f"25 Hak — {TGINFO_PKG_25[1]}", "tginfo_buy_25", "success", icon="star"))
+    mk.add(_btn(f"45 Hak — {TGINFO_PKG_45[1]}", "tginfo_buy_45", "primary", icon="star"))
+    mk.add(_btn(f"100 Hak — {TGINFO_PKG_100[1]}", "tginfo_buy_100", "primary", icon="star"))
+    mk.add(_btn(f"500 Hak — {TGINFO_PKG_500[1]}", "tginfo_buy_500", "danger", icon="star"))
+    mk.add(_btn("Geri", "tool_tginfo", "danger", icon="back"))
+    return mk
+
+
 def tools_kb(user_id):
     """Sadece hareketli icon_custom_emoji_id. Metinde emoji yok. Ayirici yok."""
     mk = InlineKeyboardMarkup(row_width=2)
@@ -6802,7 +6993,7 @@ def tools_kb(user_id):
     )
     mk.add(_btn("Kamera Sizma", "tool_camera", "danger", icon="camera"))
     mk.add(
-        _btn("Call Bomber", "tool_callbomber", "danger", icon="phone"),
+        _btn("Telegram Info", "tool_tginfo", "primary", icon="telegram"),
         _btn("TikTok Info", "tool_ttinfo", "success", icon="tiktok"),
     )
     mk.add(_btn("Ana Menu", "goto_home", "success", icon="home"))
@@ -10299,6 +10490,58 @@ def register_handlers(bot_instance):
             except Exception:
                 pass
             return
+        
+        if st_new.get("action") == "tginfo_user":
+            target = (msg.text or "").strip()
+            USER_STATES.pop(uid, None)
+            if not tginfo_can_use(uid):
+                bot_instance.reply_to(msg, "Hak yok. Paket al:", reply_markup=tginfo_packages_kb())
+                return
+            wait = bot_instance.reply_to(msg, "Telegram Info sorgulaniyor...")
+            ok, data = tginfo_lookup(target)
+            try:
+                bot_instance.delete_message(msg.chat.id, wait.message_id)
+            except Exception:
+                pass
+            if ok:
+                tginfo_use(uid)
+                try:
+                    conn = sqlite3.connect(DB_PATH)
+                    c = conn.cursor()
+                    c.execute(
+                        "INSERT INTO tginfo_logs (user_id,username,target,status,detail,date) VALUES (?,?,?,?,?,?)",
+                        (uid, msg.from_user.username or "", target, "OK", str(data)[:400],
+                         datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+                    )
+                    conn.commit(); conn.close()
+                except Exception:
+                    pass
+                bot_instance.reply_to(
+                    msg,
+                    format_tginfo(data) + f"\n📊 {tginfo_status_text(uid)}",
+                    parse_mode="HTML",
+                    reply_markup=tginfo_kb(uid),
+                )
+            else:
+                try:
+                    conn = sqlite3.connect(DB_PATH)
+                    c = conn.cursor()
+                    c.execute(
+                        "INSERT INTO tginfo_logs (user_id,username,target,status,detail,date) VALUES (?,?,?,?,?,?)",
+                        (uid, msg.from_user.username or "", target, "FAIL", str(data)[:400],
+                         datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+                    )
+                    conn.commit(); conn.close()
+                except Exception:
+                    pass
+                bot_instance.reply_to(
+                    msg,
+                    f"❌ {html.escape(str(data)[:400])}",
+                    parse_mode="HTML",
+                    reply_markup=tginfo_kb(uid),
+                )
+            return
+
         if st_new.get("action") == "ttinfo_user":
             uname = (msg.text or "").strip()
             USER_STATES.pop(uid, None)
@@ -10309,7 +10552,24 @@ def register_handlers(bot_instance):
             except Exception:
                 pass
             if ok:
-                bot_instance.reply_to(msg, format_tiktok_info(info), parse_mode="HTML", reply_markup=ttinfo_kb())
+                txt = format_tiktok_info(info)
+                avatar = (info.get("avatar") or "").strip()
+                sent = False
+                if avatar.startswith("http"):
+                    try:
+                        bot_instance.send_photo(
+                            msg.chat.id,
+                            photo=avatar,
+                            caption=txt[:1024],
+                            parse_mode="HTML",
+                            reply_markup=ttinfo_kb(),
+                            reply_to_message_id=msg.message_id,
+                        )
+                        sent = True
+                    except Exception as e:
+                        print(f"[ttinfo photo] {e}")
+                if not sent:
+                    bot_instance.reply_to(msg, txt, parse_mode="HTML", reply_markup=ttinfo_kb())
             else:
                 bot_instance.reply_to(msg, f"❌ {html.escape(str(info)[:300])}", parse_mode="HTML", reply_markup=ttinfo_kb())
             return
@@ -10688,6 +10948,68 @@ def register_handlers(bot_instance):
                     "Call Bomber Uyelik Ver\nTelegram ID gir:\n<code>123456789</code>\n\nSinirsiz (omur boyu) verilir.",
                     parse_mode="HTML",
                 )
+                return
+
+
+            if data == "tool_tginfo":
+                _ack()
+                try:
+                    clear_user_flow(bot_instance, uid, cid)
+                except Exception:
+                    pass
+                txt = (
+                    "📡 <b>Telegram Info</b>\n"
+                    "━━━━━━━━━━━━━━━━━━━━━\n"
+                    "Username veya Telegram ID ile sorgu.\n"
+                    f"📊 {tginfo_status_text(uid)}"
+                )
+                try:
+                    bot_instance.edit_message_text(txt, cid, mid, reply_markup=tginfo_kb(uid), parse_mode="HTML")
+                except Exception:
+                    bot_instance.send_message(cid, txt, reply_markup=tginfo_kb(uid), parse_mode="HTML")
+                return
+            if data == "tginfo_packages":
+                _ack()
+                bot_instance.send_message(cid, "Telegram Info paketleri:", reply_markup=tginfo_packages_kb())
+                return
+            if data == "tginfo_query":
+                _ack()
+                if not tginfo_can_use(uid):
+                    bot_instance.send_message(cid, "Hak yok. Paket al:", reply_markup=tginfo_packages_kb())
+                    return
+                USER_STATES[uid] = {"action": "tginfo_user"}
+                bot_instance.send_message(
+                    cid,
+                    "Telegram username veya ID gonder:\n"
+                    "Ornek: <code>durov</code> / <code>@telegram</code> / <code>123456789</code>",
+                    parse_mode="HTML",
+                )
+                return
+            if data.startswith("tginfo_buy_"):
+                _ack()
+                qty = data.replace("tginfo_buy_", "")
+                pkg_map = {
+                    "10": TGINFO_PKG_10,
+                    "25": TGINFO_PKG_25,
+                    "45": TGINFO_PKG_45,
+                    "100": TGINFO_PKG_100,
+                    "500": TGINFO_PKG_500,
+                }
+                if qty not in pkg_map:
+                    return
+                q, stars = pkg_map[qty]
+                try:
+                    bot_instance.send_invoice(
+                        cid,
+                        title=f"Telegram Info {q} Hak",
+                        description=f"{q} adet Telegram Info sorgu hakki",
+                        invoice_payload=f"tginfo_q_{qty}",
+                        provider_token="",
+                        currency="XTR",
+                        prices=[LabeledPrice(f"{q} Hak", stars)],
+                    )
+                except Exception as e:
+                    bot_instance.send_message(cid, f"Fatura hatasi: {e}")
                 return
 
             if data == "goto_tools":
@@ -12596,6 +12918,32 @@ def register_handlers(bot_instance):
         username = msg.from_user.username or msg.from_user.first_name or str(uid)
         payload = msg.successful_payment.invoice_payload
 
+
+        
+        if payload.startswith("tginfo_q_"):
+            qty = payload.replace("tginfo_q_", "")
+            pkg_map = {
+                "10": TGINFO_PKG_10,
+                "25": TGINFO_PKG_25,
+                "45": TGINFO_PKG_45,
+                "100": TGINFO_PKG_100,
+                "500": TGINFO_PKG_500,
+            }
+            if qty in pkg_map:
+                q, stars = pkg_map[qty]
+                tginfo_add_balance(uid, q)
+                try:
+                    conn = sqlite3.connect(DB_PATH)
+                    c = conn.cursor()
+                    c.execute(
+                        "INSERT INTO tginfo_purchases (user_id,username,package,queries,stars,date) VALUES (?,?,?,?,?,?)",
+                        (uid, username, f"{q} Hak", q, stars, datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+                    )
+                    conn.commit(); conn.close()
+                except Exception as e:
+                    print("[tginfo pay]", e)
+                bot_instance.reply_to(msg, f"✅ Telegram Info +{q} hak eklendi!\nBakiye: {tginfo_get_balance(uid)}")
+                return
 
         if payload.startswith("callbomber_q_"):
             qty = payload.replace("callbomber_q_", "")
